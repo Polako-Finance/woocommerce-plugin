@@ -359,27 +359,120 @@ class Polako_Callback {
 	 * printing, and the signature then never matches. Reading the literal out of
 	 * the body keeps both sides looking at the same characters.
 	 *
+	 * **Top-level only, and that is the whole difficulty.** A pattern that simply
+	 * found the first `"key":` in the body read the wrong value: the platform's
+	 * generic schema carries `tx_meta` — free-form data straight from the
+	 * acquirer — *before* `currency` and `total`, so an acquirer that happens to
+	 * put its own `order_id`, `currency` or `total` in there silently supplied
+	 * the value the signature was then checked against, and every valid
+	 * notification was refused. So the body is scanned with its nesting tracked,
+	 * and only a key at depth 1 can answer.
+	 *
 	 * @param string $raw Raw JSON body.
 	 * @param string $key Top-level key.
 	 * @return string Literal value with any surrounding quotes removed.
 	 */
 	public static function literal( string $raw, string $key ): string {
-		$pattern = '/"' . preg_quote( $key, '/' ) . '"\s*:\s*(?:"((?:[^"\\\\]|\\\\.)*)"|([^,}\]\s]+))/';
-		if ( ! preg_match( $pattern, $raw, $matches ) ) {
-			return '';
+		$length = strlen( $raw );
+		$depth  = 0;
+		$i      = 0;
+
+		while ( $i < $length ) {
+			$character = $raw[ $i ];
+
+			if ( '{' === $character || '[' === $character ) {
+				$depth++;
+				$i++;
+				continue;
+			}
+
+			if ( '}' === $character || ']' === $character ) {
+				$depth--;
+				$i++;
+				continue;
+			}
+
+			if ( '"' !== $character ) {
+				$i++;
+				continue;
+			}
+
+			// A string: either a key, or a value to be skipped over.
+			$string = self::read_string( $raw, $i );
+			if ( null === $string ) {
+				return '';
+			}
+			list( $text, $next ) = $string;
+
+			// Is it a key at the top level, and the one asked for?
+			$after = $next;
+			while ( $after < $length && ctype_space( $raw[ $after ] ) ) {
+				$after++;
+			}
+
+			if ( $after >= $length || ':' !== $raw[ $after ] ) {
+				// A value, not a key. Already consumed.
+				$i = $next;
+				continue;
+			}
+
+			$value_at = $after + 1;
+			while ( $value_at < $length && ctype_space( $raw[ $value_at ] ) ) {
+				$value_at++;
+			}
+
+			if ( 1 !== $depth || $text !== $key ) {
+				$i = $value_at;
+				continue;
+			}
+
+			if ( $value_at < $length && '"' === $raw[ $value_at ] ) {
+				$value = self::read_string( $raw, $value_at );
+				return null === $value ? '' : $value[0];
+			}
+
+			$end = $value_at;
+			while ( $end < $length && false === strpos( ",}] \t\r\n", $raw[ $end ] ) ) {
+				$end++;
+			}
+
+			return substr( $raw, $value_at, $end - $value_at );
 		}
 
-		// Which alternative matched decides how to read the value. An empty
-		// group 1 is ambiguous on its own — it is also what a matched group 2
-		// leaves behind — so the presence of group 2 is what distinguishes a
-		// bare number from an empty string.
-		if ( ! isset( $matches[2] ) ) {
-			// A JSON string: unescape it, since that is what the platform signed.
-			$decoded = json_decode( '"' . $matches[1] . '"' );
-			return is_string( $decoded ) ? $decoded : $matches[1];
+		return '';
+	}
+
+	/**
+	 * Read the JSON string that starts at `$from`, unescaped.
+	 *
+	 * Unescaped because that is what the platform signed — it signs the value,
+	 * not its JSON encoding.
+	 *
+	 * @param string $raw  Raw JSON body.
+	 * @param int    $from Offset of the opening quote.
+	 * @return array{0:string,1:int}|null Text and the offset just past the closing quote, or null if unterminated.
+	 */
+	private static function read_string( string $raw, int $from ): ?array {
+		$length = strlen( $raw );
+		$i      = $from + 1;
+
+		while ( $i < $length ) {
+			if ( '\\' === $raw[ $i ] ) {
+				$i += 2;
+				continue;
+			}
+			if ( '"' === $raw[ $i ] ) {
+				$encoded = substr( $raw, $from, $i - $from + 1 );
+				$decoded = json_decode( $encoded );
+				return array(
+					is_string( $decoded ) ? $decoded : substr( $encoded, 1, -1 ),
+					$i + 1,
+				);
+			}
+			$i++;
 		}
 
-		return trim( $matches[2] );
+		return null;
 	}
 
 	/**

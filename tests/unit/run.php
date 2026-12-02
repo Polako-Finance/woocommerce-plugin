@@ -167,6 +167,46 @@ check(
 	'99.0'
 );
 
+// The platform's generic schema carries `tx_meta` — whatever the acquirer sent
+// back — and it sits BEFORE `currency` and `total` in the body. A reader that
+// took the first match read the acquirer's values instead of the platform's,
+// computed the signature over them, and refused a perfectly good notification.
+$nested = '{"type":"payment","status":"success","schema":"1.1","order_id":"4242",'
+	. '"tx_meta":{"order_id":"ACQ-999777","currency":"EUR","total":1.23},'
+	. '"currency":"RSD","merchant":{"name":"Shop","pib":"123"},"total":1200.0,"signature":"x"}';
+
+check( 'a nested order_id does not win', Polako_Callback::literal( $nested, 'order_id' ), '4242' );
+check( 'a nested currency does not win', Polako_Callback::literal( $nested, 'currency' ), 'RSD' );
+check( 'a nested total does not win', Polako_Callback::literal( $nested, 'total' ), '1200.0' );
+check( 'a key that exists only nested reads as absent', Polako_Callback::literal( $nested, 'pib' ), '' );
+
+check(
+	'a key inside an array of objects does not win',
+	Polako_Callback::literal( '{"items":[{"total":"1.00"},{"total":"2.00"}],"total":"3.00"}', 'total' ),
+	'3.00'
+);
+check(
+	'a brace inside a string does not confuse the nesting',
+	Polako_Callback::literal( '{"note":"a { brace and a \" quote","total":"7.00"}', 'total' ),
+	'7.00'
+);
+check(
+	'a key appearing as a value is not mistaken for a key',
+	Polako_Callback::literal( '{"note":"total","total":"8.00"}', 'total' ),
+	'8.00'
+);
+check(
+	'the signature over a body with tx_meta verifies',
+	hash_hmac(
+		'sha256',
+		'payment|success|' . Polako_Callback::literal( $nested, 'order_id' ) . '|'
+			. Polako_Callback::literal( $nested, 'total' ) . '|'
+			. Polako_Callback::literal( $nested, 'currency' ),
+		TEST_API_KEY
+	),
+	'c289f19838cdfe022f36bbaa49d0ff21b9981ae1629edd3f9ef84004c26615a3'
+);
+
 // ---------------------------------------------------------------------------
 
 group( 'The lines of an order always add up to its total' );
