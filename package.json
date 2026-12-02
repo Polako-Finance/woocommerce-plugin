@@ -1,7 +1,7 @@
 {
 	"name": "polako-gateway-for-woocommerce",
 	"title": "Polako Gateway for WooCommerce",
-	"version": "0.1.4",
+	"version": "1.0.0",
 	"license": "GPL-3.0",
 	"engines": {
 		"node": ">=20",
@@ -36,6 +36,7 @@
 		"postsvn": "mv plugin-svn/tmp/$npm_package_name/* plugin-svn/trunk && cp -r plugin-svn/trunk/* plugin-svn/tags/$npm_package_version && rm -rf plugin-svn/tmp",
 		"makepot": "wpi18n makepot --domain-path languages --pot-file $npm_package_name.pot --type plugin --main-file $npm_package_name.php --exclude node_modules,tests,docs,wp-content,plugin-svn",
 		"phpcs": "./vendor/bin/phpcs *.php includes -p",
+		"test:unit": "php tests/unit/run.php",
 		"env": "wp-env",
 		"env:start": "wp-env start",
 		"env:start-local": "npm run env:install-plugins && npm run env:start",

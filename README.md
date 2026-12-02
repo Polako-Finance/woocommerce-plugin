@@ -1,67 +1,176 @@
 # Polako Gateway for WooCommerce
 
-Give customers more flexibility with Polako Finance – the only Serbian payment gateway that requires no set up from you.
+Card payments and subscriptions in Serbia, through Polako Finance. Setting the
+plugin up is one paste: the connection key from your dashboard carries the
+credentials, the plugin checks them, tells Polako Finance where your store
+listens, and switches the payment method on.
 
-## Requirements
+## What it does
 
-- Minimum node version 20.x.
-- Minimum NPM version 10.
+| Piece | Where |
+|---|---|
+| Payment method at checkout, classic and block | `includes/class-polako-gateway.php`, `includes/class-polako-blocks-support.php` |
+| Order → payment session, with fees, shipping, discounts and rounding reconciled to the exact total | `includes/class-polako-order-mapper.php` |
+| One notification endpoint for every shape Polako Finance sends — payments, refunds, subscription events, failed card registrations | `includes/class-polako-callback.php` |
+| Buyer return: session id in, the buyer's own order page out | `includes/class-polako-return.php` |
+| Refunds from the WooCommerce order screen, whole or partial | `WC_Gateway_Polako::process_refund` |
+| Background check that catches a notification that never arrived | `includes/class-polako-reconciler.php` |
+| Subscriptions through WooCommerce Subscriptions, with the schedule on Polako Finance's side | `includes/class-polako-subscriptions.php` |
+| Connect flow, store checks, the three addresses | `includes/class-polako-admin.php` |
+| The acquirer's payment marks, as a shortcode | `includes/class-polako-payment-marks.php` |
+| API client and every signature | `includes/class-polako-api.php` |
+| Logging that redacts buyers and secrets before it writes | `includes/class-polako-logger.php` |
 
-## Dependencies
+## Setting up a store
 
-- Requires at least: 6.7
-- Tested up to: 6.9
-- Requires PHP: 7.4
+1. Install and activate the plugin.
+2. **WooCommerce → Settings → Payments → Polako Finance.**
+3. Paste the connection key from your dashboard (**Settings → Integrations →
+   WooCommerce**) and press **Connect**.
 
-## Get started
+That is the whole setup. Connect verifies the key against the API, registers
+this store's notification and return addresses with Polako Finance, and enables
+the method. The **Store checks** table below the form tells you if anything
+about the store itself still stands in the way — a currency Polako Finance
+cannot price, a checkout not on HTTPS, a notification address a security plugin
+is blocking.
 
-This extension requires a Polako Finance merchant account. [Contact us to sign up](https://polako-finance.com).
+Verifying costs nothing and leaves nothing behind. It is a signed status call
+against a random session id: Polako Finance resolves the platform and checks the
+signature *before* it looks the session up, so a "not found" answer is proof
+that both halves of the credentials are right. No test order is created.
 
-## How does it work?
+### Upgrading from 0.1.x
 
-At checkout, customers are automatically taken to the bank page through Polako Finance to pay for their order.
-Once payment is complete, Polako Finance redirects them to your store to continue shopping.
+Nothing to do. The old `testmode` checkbox becomes the environment setting, the
+old notification address keeps working alongside the new one, and the stored
+Platform ID and API key are left where they are.
+
+## How a payment goes
+
+```
+buyer presses Pay
+  → the order's lines are mapped and reconciled to the exact total
+  → POST /v1/session/signed                    (signed order_id|total|currency)
+  → buyer is redirected to the Polako Finance payment page
+  buyer pays
+  → Polako Finance POSTs a signed notification → order marked paid
+  → buyer is returned to /wp-json/polako/v1/return?session_id=…
+      → signed status call decides the outcome, never the redirect itself
+      → buyer lands on their order page
+```
+
+Two properties of the platform shape this, and both are handled rather than
+hoped about:
+
+- **There is no deduplication on `order_id`.** A second request for the same
+  order would open a second live, chargeable session. The plugin claims the
+  order in `wp_options` — whose `option_name` column is unique, so the race is
+  decided by the database and not by a check-then-write both requests would
+  pass — and hands back the session it already has while it is still valid.
+- **The payment notification is sent once, with no retry.** A lost one would
+  strand a paid order as unpaid forever. Every 15 minutes the background check
+  asks Polako Finance about each unpaid order that has a session, and applies
+  the answer through the same code path as the notification.
+
+## Subscriptions
+
+Needs the [WooCommerce Subscriptions](https://woocommerce.com/products/woocommerce-subscriptions/)
+extension, a Company ID in the connection key, and the **Subscriptions**
+setting switched on.
+
+The schedule belongs to Polako Finance. The gateway declares
+`gateway_scheduled_payments`, so WooCommerce Subscriptions does not run renewals
+on its own clock — Polako Finance decides when the next charge is due, retries a
+decline through its own dunning, and tells the store each time. The first charge
+is taken at sign-up; later ones arrive as `charge_succeeded` and become renewal
+orders.
+
+What has no faithful representation on the platform, and is therefore refused at
+checkout with a reason rather than accepted and then behaving unlike what the
+buyer agreed to:
+
+| Not supported | Why |
+|---|---|
+| Free trials | Registering a card takes no money and the platform has no trial concept |
+| Sign-up fees | A fee at sign-up would need a second payment flow and a second 3DS |
+| Several subscriptions in one basket | A platform subscription is one amount on one cadence |
+| A subscription and an ordinary product together | Same reason |
+| Any cycle other than daily, weekly, monthly, quarterly, yearly | The platform has five cadences |
+
+Cancelling in WooCommerce — by the merchant or by the buyer in My Account —
+stops the charges: the plugin calls the platform's signed cancellation. If that
+call fails the subscription carries a warning note and an admin notice appears,
+because the alternative is a buyer being charged for something they cancelled.
+
+## Payment marks
+
+The acquirer requires its marks on the store. Put them where you want them:
+
+```
+[polako_payment_marks]
+[polako_payment_marks theme="light"]
+[polako_payment_marks audit="yes"]
+```
+
+The marks have to sit in **one row**, and the row is about **1192px** wide.
+Place the shortcode in a container at least that wide — a footer column with a
+narrower maximum width wraps the row onto a second line, which fails the
+display requirement. That width belongs to your theme, not to this plugin.
+
+## Currencies and languages
+
+Sessions can be priced in **RSD, EUR, USD, RUB**. In any other store currency the
+payment method is hidden from buyers rather than failing at the last step.
+
+The payment page speaks **Serbian, English, Russian**. A store in any other
+locale gets Serbian; filter `polako_fallback_language` to choose differently.
+
+## Hooks
+
+| Hook | Use |
+|---|---|
+| `polako_api_base` (filter) | Point the plugin at another API host |
+| `polako_session_payload` (filter) | Adjust the session payload — must keep the lines adding up to the total |
+| `polako_fallback_language` (filter) | Language for a store whose locale the payment page does not speak |
+| `polako_tax_schema_for_rate` (filter) | Map a tax rate the platform has no schema for |
+| `polako_payment_complete` (action) | After an order is marked paid |
+| `polako_payment_failed` (action) | After a payment is recorded as failed |
+
+## Development
+
+```bash
+npm ci && composer install
+npm run build          # translations + webpack + release zip
+npm run lint           # prettier + eslint
+composer phpcs         # WordPress coding standards
+composer test:unit     # the plugin's own logic, no WordPress needed
+```
+
+`composer test:unit` runs `php tests/unit/run.php`: no WordPress, no database, no
+network. The expected signatures in it were produced by the platform's own code
+rather than by this plugin, so a test cannot pass by agreeing with the bug it is
+supposed to catch.
+
+## Logging
+
+**WooCommerce → Status → Logs**, source `polako`. Buyer names, e-mail addresses,
+phone numbers and postal addresses are never written at any level, and neither
+are API keys or signatures — everything goes through one redacting door
+(`Polako_Logger`). Set the level to *Everything* while diagnosing, then back.
 
 ## External services
 
-This plugin sends the order information to the [Polako Finance](https://polako-finance.com) API to process payments.
-[Privacy Policy](https://polako-finance.com/privacy).
+This plugin sends order information to the
+[Polako Finance](https://polako-finance.com) API to process payments
+([privacy policy](https://polako-finance.com/privacy)), and loads the payment
+marks from `js.polako-finance.com` on pages that use the shortcode.
 
-## Frequently Asked Questions
+## Requirements
 
-#### Where can I find documentation?
-
-You don't need one. When you sign up for a merchant account, we set you up for free.
-
-#### Where can I get support?
-
-Get in touch via the [website](https://polako-finance.com).
-
-#### Does this extension support subscriptions?
-
-Not yet, but they will be available shortly.
-
-#### Do I need an SSL certificate?
-
-Yes, a [Secure Sockets Layer (SSL) certificate](https://woocommerce.com/document/ssl-and-https) is required for additional customer security and secure communication with our system.
-
-#### Can I accept international payments?
-
-Yes! You can receive Visa, Mastercard, and DinaCard payments from anywhere in the world.
-
-#### Do I need a Polako Finance account?
-
-Yes; a [merchant account](https://polako-finance.com) is required.
-
-#### Do I need to be a Serbian resident to open a merchant account?
-
-No, but to open a merchant account, you'll need a Serbian business bank account to pay your funds into.
-
-### Compatibility
-
-This extension is compatible with:
-
-- [WooCommerce Blocks](https://woo.com/products/woocommerce-gutenberg-products-block/)
+- WordPress 6.7+, WooCommerce 9.9+, PHP 7.4+
+- HTTPS on the checkout
+- Node 20+ and npm 10+ to build
 
 ## License
 

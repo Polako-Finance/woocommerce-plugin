@@ -1,5 +1,21 @@
 *** Polako Finance Changelog ***
 
+= 1.0.0 - 2026-12-02 =
+ * Setup is one paste: a connection key that carries the credentials, is verified against the API without creating a test order, and registers the store's own addresses
+ * Subscriptions, through WooCommerce Subscriptions, charged on Polako Finance's schedule
+ * Refunds from the order screen, whole or partial; a refund made in the dashboard is mirrored into the store
+ * Background check for a payment notification that never arrived
+ * Buyer return resolved from the session id, with the outcome taken from a signed status call and never from the redirect
+ * Fixed: order fees were missing from the payload, so any store with a surcharge could not open a session at all
+ * Fixed: rounding and negative fees could leave the lines not adding up to the total, which the platform refuses
+ * Fixed: a billing country outside the platform's list, and a store locale outside its three languages, both failed the checkout
+ * Fixed: the order total was signed unformatted, so a store set to zero decimals was rejected
+ * Fixed: a double click opened a second live payment session for the same order
+ * Fixed: the payment session id was discarded, which made refunds and any after-the-fact check impossible
+ * Fixed: the JavaScript SDK was loaded on every page with a mistyped attribute and no element to fill
+ * Fixed: the log contained the whole order, including the buyer's name, e-mail, phone and address
+ * Fixed: the block checkout crashed on a store where the gateway had been filtered out of the list
+
 = 0.1.0 - 2025-11-01 =
  * Beta Release
 
