@@ -517,9 +517,13 @@ class Polako_Admin {
 				'fix_tip'   => __( 'The commonest cause is the REST API being disabled or permalinks not being saved since the last change.', 'polako-gateway-for-woocommerce' ),
 			),
 			array(
-				'label'     => __( 'Background check scheduled', 'polako-gateway-for-woocommerce' ),
-				'value'     => self::reconciler_scheduled(),
-				'verdict'   => function_exists( 'as_has_scheduled_action' ) ? $pass : $warn,
+				'label' => __( 'Background check scheduled', 'polako-gateway-for-woocommerce' ),
+				'value' => self::reconciler_scheduled(),
+				// Whether a run is actually queued, not merely whether Action
+				// Scheduler exists. The weaker test put a green tick next to the
+				// words "not scheduled yet" — a row claiming something it had
+				// not looked at, which is worse than no row.
+				'verdict'   => self::reconciler_is_scheduled() ? $pass : $warn,
 				'why'       => __( 'Polako Finance sends each payment notification once and does not retry it. The background check is what stops a paid order sitting unpaid when one is lost.', 'polako-gateway-for-woocommerce' ),
 				'fix_url'   => admin_url( 'admin.php?page=wc-status&tab=action-scheduler' ),
 				'fix_label' => __( 'Scheduler', 'polako-gateway-for-woocommerce' ),
@@ -579,6 +583,22 @@ class Polako_Admin {
 		set_transient( 'polako_callback_reachable', $ok ? 'yes' : 'no', 10 * MINUTE_IN_SECONDS );
 
 		return $ok;
+	}
+
+	/**
+	 * Whether a run of the background check is actually queued.
+	 *
+	 * "Switched off" counts as fine — the merchant chose that, and a warning
+	 * about a setting someone deliberately turned off is noise.
+	 */
+	private static function reconciler_is_scheduled(): bool {
+		if ( ! Polako_Settings::reconcile_enabled() ) {
+			return true;
+		}
+		if ( ! function_exists( 'as_has_scheduled_action' ) ) {
+			return false;
+		}
+		return (bool) as_has_scheduled_action( Polako_Reconciler::HOOK );
 	}
 
 	/** When the background check is next due, in words. */

@@ -216,25 +216,45 @@ class WC_Gateway_Polako extends WC_Payment_Gateway {
 	/**
 	 * Save settings, turning a pasted connection key into credentials.
 	 *
+	 * Order matters, and getting it wrong cost this plugin its credentials once
+	 * already. `WC_Settings_API::update_option()` does not write one key — it
+	 * rewrites the whole option row from `$this->settings`, the copy loaded at
+	 * construction. Clearing the pasted key with it *after* the credentials had
+	 * been stored therefore resurrected the pre-connect state and wiped them:
+	 * pressing Save changes on a connected store disconnected it.
+	 *
+	 * So there is exactly one writer at a time. The pasted value is taken out of
+	 * the POST data before WooCommerce saves, which means the key is never
+	 * written anywhere (it only exists to deliver the three values under it, and
+	 * a copy in the options table is one more place a credential can leak from).
+	 * Only then are the credentials applied, and the gateway re-reads what was
+	 * stored so the screen it is about to render shows the truth.
+	 *
 	 * @return bool
 	 */
 	public function process_admin_options() {
-		$posted = $this->get_post_data();
 		$field  = $this->get_field_key( 'connection_key' );
-		$pasted = isset( $posted[ $field ] ) ? trim( wp_unslash( $posted[ $field ] ) ) : '';
+		$posted = $this->get_post_data();
+		$pasted = isset( $posted[ $field ] ) ? trim( wp_unslash( $posted[ $field ] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- parsed strictly by parse_connection_key, which validates every part.
+
+		if ( isset( $_POST[ $field ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- the nonce is checked by WC_Admin_Settings before this runs.
+			$_POST[ $field ] = '';
+		}
 
 		$saved = parent::process_admin_options();
 		Polako_Settings::flush();
 
 		if ( '' !== $pasted ) {
 			Polako_Admin::apply_connection_key( $pasted );
+			Polako_Settings::flush();
 		}
 
-		// The key itself is never kept: it only exists to deliver the three
-		// values below it, and a copy in the options table is one more place a
-		// credential can leak from.
-		$this->update_option( 'connection_key', '' );
-		Polako_Settings::flush();
+		// Whatever was written — by the save above or by the connection key —
+		// the in-memory copy is now behind. Anything rendered after this point
+		// (the status strip, the store checks) would otherwise describe the
+		// state the request started in.
+		$this->init_settings();
+		$this->enabled = $this->get_option( 'enabled', 'no' );
 
 		return $saved;
 	}
@@ -402,11 +422,16 @@ class WC_Gateway_Polako extends WC_Payment_Gateway {
 	 * Refund through the platform, whole or in part.
 	 *
 	 * A partial refund has to name the platform's own item ids, which only the
-	 * status call knows, so the amount the shop manager typed is matched back
-	 * onto the session's lines. When it cannot be (a part of a line, several
-	 * lines at once), the refund is sent as an amount against the largest line
-	 * rather than refused — the money is what matters, and the platform records
-	 * a fractional quantity for the receipt.
+	 * status call knows. What it must *not* do is work out which lines those
+	 * are from the amount: WooCommerce has already recorded exactly which items
+	 * and how many of each the shop manager refunded, and re-deriving it
+	 * arithmetically gets the money right while putting it against the wrong
+	 * product. On a fiscal receipt that is not a cosmetic difference.
+	 *
+	 * So the refund WooCommerce just created is read, its lines matched to the
+	 * platform's by SKU, and quantities sent as quantities. The amount-only path
+	 * below is the fallback for what cannot be matched that way — a refund
+	 * against a fee, or a part of a line.
 	 *
 	 * @param int        $order_id Order id.
 	 * @param float|null $amount   Amount to refund, or null for the full total.
@@ -453,7 +478,14 @@ class WC_Gateway_Polako extends WC_Payment_Gateway {
 		}
 
 		$is_full = abs( $amount - (float) $order->get_total() ) < 0.005;
-		$items   = $is_full ? null : $this->refund_items_for_amount( $status, $amount );
+
+		$items = null;
+		if ( ! $is_full ) {
+			$items = $this->refund_items_from_refund( $order, $status, $amount );
+			if ( null === $items ) {
+				$items = $this->refund_items_for_amount( $status, $amount );
+			}
+		}
 
 		$result = Polako_API::refund_session( $session_id, '' !== $reason ? $reason : __( 'Refunded in WooCommerce', 'polako-gateway-for-woocommerce' ), $items );
 
@@ -485,7 +517,121 @@ class WC_Gateway_Polako extends WC_Payment_Gateway {
 	}
 
 	/**
+	 * The lines WooCommerce actually refunded, named the way the platform names them.
+	 *
+	 * WooCommerce creates the `WC_Order_Refund` before calling `process_refund`,
+	 * and it carries the truth: which products, how many of each. Matching those
+	 * to the platform's own items by SKU keeps the refund against the product
+	 * the buyer returned, instead of whichever line the arithmetic happened to
+	 * land on.
+	 *
+	 * Returns null when the refund cannot be expressed this way — a refund
+	 * against a fee or shipping, a line with no SKU, a quantity-less amount
+	 * refund — so the caller can fall back. Null rather than a partial list:
+	 * sending only the lines that matched would understate the refund.
+	 *
+	 * @param WC_Order $order  Order being refunded.
+	 * @param array    $status Status response for the session.
+	 * @param float    $amount Amount being refunded, to check the mapping adds up.
+	 * @return array|null Refund items, or null if they cannot be derived.
+	 */
+	private function refund_items_from_refund( WC_Order $order, array $status, float $amount ): ?array {
+		$refunds = $order->get_refunds();
+		if ( empty( $refunds ) ) {
+			return null;
+		}
+
+		/** @var WC_Order_Refund $refund */
+		$refund = $refunds[0];
+
+		// Anything outside the product lines — a refunded fee, refunded shipping
+		// — has no SKU to match on, so the whole refund goes down the amount path.
+		foreach ( array( 'shipping', 'fee' ) as $type ) {
+			foreach ( $refund->get_items( $type ) as $line ) {
+				if ( abs( (float) $line->get_total() ) > 0.005 ) {
+					return null;
+				}
+			}
+		}
+
+		$by_code = array();
+		foreach ( ( $status['items'] ?? array() ) as $platform_item ) {
+			$code = isset( $platform_item['client_item_id'] ) ? (string) $platform_item['client_item_id'] : '';
+			if ( '' !== $code ) {
+				$by_code[ $code ][] = $platform_item;
+			}
+		}
+
+		$requested = array();
+		$covered   = 0.0;
+
+		foreach ( $refund->get_items() as $line ) {
+			// A refund line's quantity and total are stored negative.
+			$quantity = (int) abs( $line->get_quantity() );
+			if ( $quantity < 1 ) {
+				return null;
+			}
+
+			$product = $line->get_product();
+			$sku     = $product ? (string) $product->get_sku() : '';
+			if ( '' === $sku || empty( $by_code[ $sku ] ) ) {
+				return null;
+			}
+
+			// One WooCommerce line can have become several platform lines — the
+			// mapper splits a line to absorb a discount. Fill them in order.
+			$remaining = $quantity;
+			foreach ( $by_code[ $sku ] as $platform_item ) {
+				if ( $remaining < 1 ) {
+					break;
+				}
+
+				$available = (int) ( $platform_item['quantity'] ?? 0 ) - (int) ( $platform_item['refunded_quantity'] ?? 0 );
+				if ( $available < 1 ) {
+					continue;
+				}
+
+				$take        = min( $available, $remaining );
+				$requested[] = array(
+					'item_id'         => (string) $platform_item['id'],
+					'refund_quantity' => $take,
+				);
+				$covered    += round( (float) $platform_item['price'] * $take, 2 );
+				$remaining  -= $take;
+			}
+
+			if ( $remaining > 0 ) {
+				return null;
+			}
+		}
+
+		if ( empty( $requested ) ) {
+			return null;
+		}
+
+		// The lines must account for the money, or the shop and the platform
+		// would disagree about what was refunded.
+		if ( abs( $covered - $amount ) > 0.005 ) {
+			Polako_Logger::info(
+				'refund.line_mapping_rejected',
+				array(
+					'order_id'    => $order->get_id(),
+					'lines_cover' => Polako_Order_Mapper::money( $covered ),
+					'refunding'   => Polako_Order_Mapper::money( $amount ),
+				)
+			);
+			return null;
+		}
+
+		return $requested;
+	}
+
+	/**
 	 * Express a partial refund amount as items the platform recognises.
+	 *
+	 * The fallback for a refund whose lines cannot be matched — against a fee,
+	 * or a part of a line. The money is right; the attribution is a best guess,
+	 * which is why it is second choice and not first.
 	 *
 	 * @param array $status Status response for the session.
 	 * @param float $amount Amount being refunded.
