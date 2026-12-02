@@ -1,0 +1,967 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Polako Gateway for WooCommerce 1.1.0\n"
+"Report-Msgid-Bugs-To: https://polako-finance.com\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: sr_RS\n"
+"Language-Team: Serbian\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: includes/class-polako-admin.php:46 includes/class-polako-admin.php:141
+#: includes/class-polako-gateway.php:71
+msgid "Connect"
+msgstr "Poveži"
+
+#: includes/class-polako-admin.php:84
+msgid "Checking…"
+msgstr "Provera…"
+
+#: includes/class-polako-admin.php:85
+msgid "Copied"
+msgstr "Kopirano"
+
+#: includes/class-polako-admin.php:86 includes/class-polako-admin.php:435
+msgid "Copy"
+msgstr "Kopiraj"
+
+#: includes/class-polako-admin.php:87
+msgid "Telling Polako Finance where this store listens…"
+msgstr "Javljamo Polako Finance gde ova prodavnica sluša…"
+
+#: includes/class-polako-admin.php:88
+msgid "Something went wrong. Please try again."
+msgstr "Nešto je pošlo naopako. Pokušajte ponovo."
+
+#: includes/class-polako-admin.php:134
+msgid "Paste the whole key, including the pfk_ prefix. The plugin reads the Platform ID, API key, Company ID and environment out of it and fills them in below."
+msgstr "Nalepite ceo ključ, zajedno sa prefiksom pfk_. Plugin iz njega čita Platform ID, API ključ, Company ID i okruženje i popunjava ih ispod."
+
+#: includes/class-polako-admin.php:140
+msgid "Checks the key against Polako Finance without creating a test order, registers this store's addresses and switches the payment method on."
+msgstr "Proverava ključ kod Polako Finance bez pravljenja probne porudžbine, registruje adrese ove prodavnice i uključuje način plaćanja."
+
+#: includes/class-polako-admin.php:204
+msgid "Connected. This store is registered with Polako Finance and the payment method is live."
+msgstr "Povezano. Prodavnica je registrovana kod Polako Finance i način plaćanja radi."
+
+#: includes/class-polako-admin.php:205
+msgid "Connected, and the payment method is live. Polako Finance did not accept the store addresses automatically — the panel below shows what to give them."
+msgstr "Povezano, način plaćanja radi. Polako Finance nije automatski prihvatio adrese prodavnice — panel ispod pokazuje šta da im pošaljete."
+
+#: includes/class-polako-admin.php:268
+msgid "Polako Finance now knows where this store listens."
+msgstr "Polako Finance sada zna gde ova prodavnica sluša."
+
+#: includes/class-polako-admin.php:293 includes/class-polako-admin.php:331
+msgid "You are not allowed to change payment settings."
+msgstr "Nemate dozvolu da menjate podešavanja plaćanja."
+
+#: includes/class-polako-admin.php:309
+msgid "The stored credentials still work."
+msgstr "Sačuvani pristupni podaci i dalje rade."
+
+#. Author of the plugin/theme
+msgid "Polako Finance"
+msgstr "Polako Finance"
+
+#: includes/class-polako-admin.php:354
+msgid "The credentials were checked against Polako Finance and accepted."
+msgstr "Pristupni podaci su provereni kod Polako Finance i prihvaćeni."
+
+#: includes/class-polako-admin.php:354
+msgid "No credentials have been accepted yet, so the payment method cannot be offered."
+msgstr "Nijedan pristupni podatak još nije prihvaćen, pa način plaćanja ne može biti ponuđen."
+
+#: includes/class-polako-admin.php:355
+msgid "Connected"
+msgstr "Povezano"
+
+#: includes/class-polako-admin.php:355
+msgid "Not connected"
+msgstr "Nije povezano"
+
+#: includes/class-polako-admin.php:359
+msgid "Which Polako Finance system this store is talking to, and whether subscriptions can be charged."
+msgstr "Sa kojim Polako Finance sistemom prodavnica razgovara i da li pretplate mogu da se naplate."
+
+#: includes/class-polako-admin.php:363
+#. translators: 1: environment name, 2: whether subscriptions are usable.
+msgid "Environment: %1$s. Subscriptions: %2$s."
+msgstr "Okruženje: %1$s. Pretplate: %2$s."
+
+#: includes/class-polako-admin.php:364
+msgid "production"
+msgstr "produkcija"
+
+#: includes/class-polako-admin.php:364
+msgid "staging"
+msgstr "stejdž"
+
+#: includes/class-polako-admin.php:365
+msgid "ready"
+msgstr "spremne"
+
+#: includes/class-polako-admin.php:365
+msgid "not set up"
+msgstr "nisu podešene"
+
+#: includes/class-polako-admin.php:370
+msgid "Paste the connection key from your dashboard below and press Connect. That is the whole setup."
+msgstr "Nalepite ključ za povezivanje iz svog kabineta ispod i pritisnite Poveži. To je celo podešavanje."
+
+#: includes/class-polako-admin.php:379
+msgid "Each row is something that has to be true for a payment to complete. A cross means buyers cannot pay; a warning means something will look wrong rather than fail."
+msgstr "Svaki red je nešto što mora da važi da bi plaćanje prošlo. Krstić znači da kupci ne mogu da plate; upozorenje znači da će nešto izgledati pogrešno, a ne da neće raditi."
+
+#: includes/class-polako-admin.php:380
+msgid "Store checks"
+msgstr "Provere prodavnice"
+
+#: includes/class-polako-admin.php:401
+msgid "The three addresses Polako Finance has to hold for this store. Connect registers them automatically; these are here so they can be checked or handed over by hand if that ever fails."
+msgstr "Tri adrese koje Polako Finance mora da ima za ovu prodavnicu. Poveži ih registruje automatski; ovde su da bi mogle da se provere ili predaju ručno ako to ikad ne uspe."
+
+#: includes/class-polako-admin.php:402
+msgid "Where this store listens"
+msgstr "Gde ova prodavnica sluša"
+
+#: includes/class-polako-admin.php:409
+msgid "Notification address"
+msgstr "Adresa za obaveštenja"
+
+#: includes/class-polako-admin.php:411
+msgid "Polako Finance POSTs payment outcomes, refunds and subscription events here. Without it an order is never marked paid by notification — only by the background check."
+msgstr "Polako Finance ovde šalje ishode plaćanja, povraćaje i događaje pretplata. Bez nje porudžbina nikad ne biva označena kao plaćena obaveštenjem — samo pozadinskom proverom."
+
+#: includes/class-polako-admin.php:414
+msgid "Buyer return address"
+msgstr "Adresa povratka kupca"
+
+#: includes/class-polako-admin.php:416
+msgid "Where the buyer is sent after paying. The plugin reads the session id out of it, settles the order and forwards them to their order page."
+msgstr "Gde se kupac šalje posle plaćanja. Plugin iz nje čita id sesije, zatvara porudžbinu i prosleđuje kupca na stranicu njegove porudžbine."
+
+#: includes/class-polako-admin.php:419
+msgid "Notification address (older form)"
+msgstr "Adresa za obaveštenja (stariji oblik)"
+
+#: includes/class-polako-admin.php:421
+msgid "Stores set up before version 1.0.0 were registered on this address. It still works, so an existing store keeps taking payments without being reconfigured."
+msgstr "Prodavnice podešene pre verzije 1.0.0 registrovane su na ovu adresu. Ona i dalje radi, pa postojeća prodavnica nastavlja da prima plaćanja bez ponovnog podešavanja."
+
+#: includes/class-polako-admin.php:434
+msgid "Copies the address to the clipboard, ready to paste into a support message."
+msgstr "Kopira adresu u privremenu memoriju, spremnu za poruku podršci."
+
+#: includes/class-polako-admin.php:445
+msgid "Sends the three addresses above to Polako Finance again. Useful after moving the store to a new domain or changing its permalinks."
+msgstr "Ponovo šalje tri adrese iznad Polako Finance. Korisno posle selidbe prodavnice na novi domen ili promene stalnih veza."
+
+#: includes/class-polako-admin.php:446
+msgid "Re-register these addresses"
+msgstr "Ponovo registruj ove adrese"
+
+#: includes/class-polako-admin.php:469
+msgid "Credentials accepted by Polako Finance"
+msgstr "Polako Finance je prihvatio pristupne podatke"
+
+#: includes/class-polako-admin.php:473
+#. translators: %s: human-readable time difference.
+msgid "checked %s ago"
+msgstr "provereno pre %s"
+
+#: includes/class-polako-admin.php:476
+msgid "never"
+msgstr "nikad"
+
+#: includes/class-polako-admin.php:478
+msgid "Until the Platform ID and API key have been accepted, every request this store makes comes back rejected and no buyer can pay."
+msgstr "Dok Platform ID i API ključ ne budu prihvaćeni, svaki zahtev ove prodavnice vraća se odbijen i nijedan kupac ne može da plati."
+
+#: includes/class-polako-admin.php:484
+msgid "Store currency"
+msgstr "Valuta prodavnice"
+
+#: includes/class-polako-admin.php:487
+msgid "Polako Finance can price a payment in RSD, EUR, USD or RUB. In any other currency the payment method is hidden from buyers rather than failing at the last step."
+msgstr "Polako Finance može da naplati u RSD, EUR, USD ili RUB. U bilo kojoj drugoj valuti način plaćanja se krije od kupaca umesto da pukne na poslednjem koraku."
+
+#: includes/class-polako-admin.php:489 includes/class-polako-admin.php:498
+msgid "Change"
+msgstr "Promeni"
+
+#: includes/class-polako-admin.php:490
+msgid "Opens the WooCommerce general settings, where the store currency is set."
+msgstr "Otvara opšta WooCommerce podešavanja, gde se zadaje valuta prodavnice."
+
+#: includes/class-polako-admin.php:493
+msgid "Number of decimals"
+msgstr "Broj decimala"
+
+#: includes/class-polako-admin.php:496
+msgid "Polako Finance works to two decimals. With a different setting the plugin rounds for it, which can leave the amount on the fiscal receipt a para away from the order total."
+msgstr "Polako Finance radi sa dve decimale. Sa drugačijim podešavanjem plugin zaokružuje umesto njega, pa iznos na fiskalnom računu može da bude za paru drugačiji od ukupne porudžbine."
+
+#: includes/class-polako-admin.php:499
+msgid "Opens the WooCommerce general settings, where the number of decimals is set."
+msgstr "Otvara opšta WooCommerce podešavanja, gde se zadaje broj decimala."
+
+#: includes/class-polako-admin.php:502
+msgid "Checkout served over HTTPS"
+msgstr "Naplata ide preko HTTPS-a"
+
+#: includes/class-polako-admin.php:503 includes/class-polako-admin.php:512
+#: includes/class-polako-admin.php:537
+msgid "yes"
+msgstr "da"
+
+#: includes/class-polako-admin.php:503 includes/class-polako-admin.php:537
+msgid "no"
+msgstr "ne"
+
+#: includes/class-polako-admin.php:505
+msgid "A buyer is sent from this store to a card page and back. Over plain HTTP that round trip can be tampered with, and the acquirer requires a certificate in any case."
+msgstr "Kupac ide iz ove prodavnice na stranicu za karticu i nazad. Preko običnog HTTP-a taj put može da se izmeni, a akvajer u svakom slučaju traži sertifikat."
+
+#: includes/class-polako-admin.php:507
+msgid "Check"
+msgstr "Proveri"
+
+#: includes/class-polako-admin.php:508
+msgid "Opens WooCommerce's advanced settings. The certificate itself is set up with your host, not here."
+msgstr "Otvara napredna WooCommerce podešavanja. Sam sertifikat se podešava kod vašeg hostinga, ne ovde."
+
+#: includes/class-polako-admin.php:511
+msgid "Notification address reachable"
+msgstr "Adresa za obaveštenja je dostupna"
+
+#: includes/class-polako-admin.php:512
+msgid "could not be reached"
+msgstr "nije dostupna"
+
+#: includes/class-polako-admin.php:514
+msgid "Checked by this store calling its own notification address. A firewall or a security plugin blocking it means payment notifications never arrive, and orders are only settled by the background check."
+msgstr "Provereno tako što prodavnica zove sopstvenu adresu za obaveštenja. Ako je blokira zaštitni zid ili bezbednosni dodatak, obaveštenja o plaćanju nikad ne stižu i porudžbine se zatvaraju samo pozadinskom proverom."
+
+#: includes/class-polako-admin.php:516
+msgid "Permalinks"
+msgstr "Stalne veze"
+
+#: includes/class-polako-admin.php:517
+msgid "The commonest cause is the REST API being disabled or permalinks not being saved since the last change."
+msgstr "Najčešći uzrok je isključen REST API ili stalne veze koje nisu sačuvane od poslednje izmene."
+
+#: includes/class-polako-admin.php:520
+msgid "Background check scheduled"
+msgstr "Pozadinska provera je zakazana"
+
+#: includes/class-polako-admin.php:527
+msgid "Polako Finance sends each payment notification once and does not retry it. The background check is what stops a paid order sitting unpaid when one is lost."
+msgstr "Polako Finance šalje svako obaveštenje o plaćanju jednom i ne ponavlja ga. Pozadinska provera je ono što sprečava da plaćena porudžbina ostane neplaćena kad se jedno izgubi."
+
+#: includes/class-polako-admin.php:529
+msgid "Scheduler"
+msgstr "Raspoređivač"
+
+#: includes/class-polako-admin.php:530
+msgid "Opens WooCommerce's Action Scheduler, where the queued runs of the background check are listed."
+msgstr "Otvara WooCommerce Action Scheduler, gde su izlistana zakazana pokretanja pozadinske provere."
+
+#: includes/class-polako-admin.php:536
+msgid "WooCommerce Subscriptions installed"
+msgstr "WooCommerce Subscriptions je instaliran"
+
+#: includes/class-polako-admin.php:539
+msgid "Subscription products, the customer's cancel page and the renewal orders all belong to that extension. Without it this plugin has no subscription to attach a card to."
+msgstr "Proizvodi na pretplatu, stranica za otkazivanje i porudžbine obnove pripadaju tom dodatku. Bez njega ovaj plugin nema pretplatu za koju bi vezao karticu."
+
+#: includes/class-polako-admin.php:541
+msgid "Plugins"
+msgstr "Dodaci"
+
+#: includes/class-polako-admin.php:542
+msgid "Opens the plugins list, where WooCommerce Subscriptions can be activated."
+msgstr "Otvara spisak dodataka, gde WooCommerce Subscriptions može da se aktivira."
+
+#: includes/class-polako-admin.php:545
+msgid "Company ID for subscriptions"
+msgstr "Company ID za pretplate"
+
+#: includes/class-polako-admin.php:546
+msgid "present"
+msgstr "postoji"
+
+#: includes/class-polako-admin.php:546
+msgid "missing"
+msgstr "nedostaje"
+
+#: includes/class-polako-admin.php:548
+msgid "The subscriptions API is addressed per company. A connection key issued before subscriptions were switched on for your account may not carry it — ask Polako Finance for a fresh key."
+msgstr "API za pretplate se adresira po kompaniji. Ključ za povezivanje izdat pre nego što su pretplate uključene za vaš nalog možda ga ne nosi — zatražite nov ključ od Polako Finance."
+
+#: includes/class-polako-admin.php:607
+msgid "switched off"
+msgstr "isključeno"
+
+#: includes/class-polako-admin.php:610
+msgid "Action Scheduler not available"
+msgstr "Action Scheduler nije dostupan"
+
+#: includes/class-polako-admin.php:615
+msgid "not scheduled yet"
+msgstr "još nije zakazana"
+
+#: includes/class-polako-admin.php:620
+#. translators: %s: human-readable time difference.
+msgid "next run in %s"
+msgstr "sledeće pokretanje za %s"
+
+#: includes/class-polako-admin.php:662
+msgid "Polako Finance is switched on but has no connection key, so buyers choosing it cannot pay."
+msgstr "Polako Finance je uključen ali nema ključ za povezivanje, pa kupci koji ga izaberu ne mogu da plate."
+
+#: includes/class-polako-admin.php:663
+msgid "Connect it"
+msgstr "Poveži ga"
+
+#: includes/class-polako-admin.php:670
+msgid "Polako Finance rejected this store's credentials on a live request. Payments are failing until a working connection key is in place."
+msgstr "Polako Finance je odbio pristupne podatke ove prodavnice na stvarnom zahtevu. Plaćanja ne prolaze dok se ne postavi ispravan ključ za povezivanje."
+
+#: includes/class-polako-admin.php:671
+msgid "Check the key"
+msgstr "Proveri ključ"
+
+#: includes/class-polako-admin.php:681
+#. translators: %d: number of subscriptions.
+msgid "%d subscription was cancelled in this store but Polako Finance did not confirm it. The buyer may still be charged — cancel it in the Polako Finance dashboard too."
+msgstr "%d pretplata je otkazana u ovoj prodavnici ali Polako Finance to nije potvrdio. Kupcu i dalje može biti naplaćeno — otkažite je i u Polako Finance kabinetu."
+
+#: includes/class-polako-admin.php:689
+msgid "See settings"
+msgstr "Vidi podešavanja"
+
+#: includes/class-polako-admin.php:696
+msgid "Polako Finance is pointed at staging. No real money moves, and buyers on this store cannot actually pay."
+msgstr "Polako Finance je usmeren na stejdž. Pravi novac se ne pomera i kupci u ovoj prodavnici zapravo ne mogu da plate."
+
+#: includes/class-polako-admin.php:697
+msgid "Switch to production"
+msgstr "Prebaci na produkciju"
+
+#: includes/class-polako-admin.php:713
+msgid "Polako Finance:"
+msgstr "Polako Finance:"
+
+#: includes/class-polako-api.php:34 includes/class-polako-api.php:73
+#: includes/class-polako-api.php:98 includes/class-polako-api.php:195
+#: includes/class-polako-api.php:228
+msgid "Polako Finance is not connected yet."
+msgstr "Polako Finance još nije povezan."
+
+#: includes/class-polako-api.php:48
+msgid "Polako Finance did not return a payment page."
+msgstr "Polako Finance nije vratio stranicu za plaćanje."
+
+#: includes/class-polako-api.php:134
+msgid "Subscriptions need the Company ID as well as the connection key."
+msgstr "Pretplatama je pored ključa za povezivanje potreban i Company ID."
+
+#: includes/class-polako-api.php:250
+msgid "This Polako Finance system cannot register a store's addresses by itself yet. Nothing is wrong with your key — copy the three addresses below and send them to Polako Finance, and payments work as soon as they are in place."
+msgstr "Ovaj Polako Finance sistem još ne može sam da registruje adrese prodavnice. Sa vašim ključem je sve u redu — kopirajte tri adrese ispod i pošaljite ih Polako Finance, pa plaćanja rade čim budu postavljene."
+
+#: includes/class-polako-api.php:287
+msgid "Polako Finance rejected these credentials. Check the connection key, and that it is for the environment selected above."
+msgstr "Polako Finance je odbio ove pristupne podatke. Proverite ključ za povezivanje i da li je za okruženje izabrano iznad."
+
+#: includes/class-polako-api.php:405
+msgid "Could not reach Polako Finance. Please try again in a moment."
+msgstr "Polako Finance nije dostupan. Pokušajte ponovo za koji trenutak."
+
+#: includes/class-polako-api.php:461
+msgid "This store is not authorised to take payments through Polako Finance. The shop manager has been told."
+msgstr "Ova prodavnica nema ovlašćenje da prima plaćanja preko Polako Finance. Vlasnik prodavnice je obavešten."
+
+#: includes/class-polako-api.php:463
+msgid "Polako Finance could not find this payment."
+msgstr "Polako Finance nije našao ovo plaćanje."
+
+#: includes/class-polako-api.php:465
+msgid "Polako Finance refused this request as a duplicate or an unsupported state."
+msgstr "Polako Finance je odbio ovaj zahtev kao duplikat ili kao nepodržano stanje."
+
+#: includes/class-polako-api.php:467
+msgid "Polako Finance rejected the order details. The shop manager has been told."
+msgstr "Polako Finance je odbio podatke porudžbine. Vlasnik prodavnice je obavešten."
+
+#: includes/class-polako-api.php:469
+msgid "Polako Finance is temporarily unavailable. Please try again in a moment."
+msgstr "Polako Finance je privremeno nedostupan. Pokušajte ponovo za koji trenutak."
+
+#: includes/class-polako-api.php:471
+msgid "Polako Finance could not process this request."
+msgstr "Polako Finance nije mogao da obradi ovaj zahtev."
+
+#: includes/class-polako-blocks-support.php:73
+#: includes/class-polako-gateway.php:28 includes/class-polako-gateway.php:98
+msgid "Card"
+msgstr "Kartica"
+
+#: includes/class-polako-callback.php:210
+#: includes/class-polako-callback.php:270
+msgid "notification"
+msgstr "obaveštenje"
+
+#: includes/class-polako-callback.php:311
+msgid "Refunded in the Polako Finance dashboard"
+msgstr "Povraćaj urađen u Polako Finance kabinetu"
+
+#: includes/class-polako-callback.php:329
+#. translators: %s: formatted amount.
+msgid "Polako Finance reported a refund of %s but WooCommerce could not record it. Please add the refund by hand."
+msgstr "Polako Finance je prijavio povraćaj od %s ali WooCommerce nije mogao da ga zabeleži. Unesite povraćaj ručno."
+
+#: includes/class-polako-callback.php:339
+#. translators: 1: formatted amount, 2: amount still refundable.
+msgid "Refund of %1$s recorded from Polako Finance. Still refundable there: %2$s."
+msgstr "Povraćaj od %1$s zabeležen iz Polako Finance. Još se može vratiti: %2$s."
+
+#: includes/class-polako-callback.php:341
+msgid "unknown"
+msgstr "nepoznato"
+
+#: includes/class-polako-gateway.php:21
+msgid "Card payments and subscriptions in Serbia. Paste one connection key and the plugin configures itself."
+msgstr "Plaćanje karticom i pretplate u Srbiji. Nalepite jedan ključ za povezivanje i plugin se sam podesi."
+
+#: includes/class-polako-gateway.php:73
+msgid "Paste the connection key from your Polako Finance dashboard. The plugin checks it, registers this store's addresses with Polako Finance and switches itself on — nothing else to fill in."
+msgstr "Nalepite ključ za povezivanje iz svog Polako Finance kabineta. Plugin ga proverava, registruje adrese ove prodavnice kod Polako Finance i sam se uključuje — ništa drugo ne treba popunjavati."
+
+#: includes/class-polako-gateway.php:76
+msgid "Connection key"
+msgstr "Ključ za povezivanje"
+
+#: includes/class-polako-gateway.php:78
+msgid "Dashboard → Settings → Integrations → WooCommerce. Pasting a new key replaces the credentials below."
+msgstr "Kabinet → Podešavanja → Integracije → WooCommerce. Nalepljivanje novog ključa zamenjuje pristupne podatke ispod."
+
+#: includes/class-polako-gateway.php:83
+msgid "Enable/Disable"
+msgstr "Uključi/isključi"
+
+#: includes/class-polako-gateway.php:84
+msgid "Offer Polako Finance at checkout"
+msgstr "Nudi Polako Finance na naplati"
+
+#: includes/class-polako-gateway.php:86
+msgid "Switched on automatically once a connection key verifies. Turn it off to hide the method from buyers without losing the credentials."
+msgstr "Uključuje se automatski čim se ključ za povezivanje potvrdi. Isključite da sakrijete način plaćanja od kupaca bez gubljenja pristupnih podataka."
+
+#: includes/class-polako-gateway.php:91
+msgid "What the buyer sees"
+msgstr "Šta kupac vidi"
+
+#: includes/class-polako-gateway.php:95
+msgid "Title"
+msgstr "Naziv"
+
+#: includes/class-polako-gateway.php:97
+msgid "The name of the payment method on the checkout page."
+msgstr "Naziv načina plaćanja na stranici naplate."
+
+#: includes/class-polako-gateway.php:102
+msgid "Description"
+msgstr "Opis"
+
+#: includes/class-polako-gateway.php:104
+msgid "One line under the title, explaining what happens after the buyer presses Pay."
+msgstr "Jedan red ispod naziva, koji objašnjava šta se dešava kad kupac pritisne Plati."
+
+#: includes/class-polako-gateway.php:105
+msgid "You will be taken to a secure page to enter your card details."
+msgstr "Bićete odvedeni na bezbednu stranicu za unos podataka o kartici."
+
+#: includes/class-polako-gateway.php:109
+msgid "Advanced"
+msgstr "Napredno"
+
+#: includes/class-polako-gateway.php:111
+msgid "You should not need to touch any of this. The connection key fills in the credentials; everything else has a working default."
+msgstr "Ovde ne bi trebalo ništa da dirate. Ključ za povezivanje popunjava pristupne podatke; sve ostalo ima vrednost koja radi."
+
+#: includes/class-polako-gateway.php:114
+msgid "Environment"
+msgstr "Okruženje"
+
+#: includes/class-polako-gateway.php:116
+msgid "Which Polako Finance system this store talks to. Staging takes no real money and is only useful if Polako Finance gave you staging credentials."
+msgstr "Sa kojim Polako Finance sistemom prodavnica razgovara. Stejdž ne uzima pravi novac i koristan je samo ako vam je Polako Finance dao stejdž pristupne podatke."
+
+#: includes/class-polako-gateway.php:120
+msgid "Production — real payments"
+msgstr "Produkcija — prava plaćanja"
+
+#: includes/class-polako-gateway.php:121
+msgid "Staging — test payments"
+msgstr "Stejdž — probna plaćanja"
+
+#: includes/class-polako-gateway.php:125
+msgid "Platform ID"
+msgstr "Platform ID"
+
+#: includes/class-polako-gateway.php:127
+msgid "Filled in from the connection key. Identifies this store to Polako Finance."
+msgstr "Popunjeno iz ključa za povezivanje. Identifikuje ovu prodavnicu kod Polako Finance."
+
+#: includes/class-polako-gateway.php:132
+msgid "API key"
+msgstr "API ključ"
+
+#: includes/class-polako-gateway.php:134
+msgid "Filled in from the connection key. Signs every request and verifies every notification — treat it as a password."
+msgstr "Popunjeno iz ključa za povezivanje. Potpisuje svaki zahtev i proverava svako obaveštenje — čuvajte ga kao lozinku."
+
+#: includes/class-polako-gateway.php:139
+msgid "Company ID"
+msgstr "Company ID"
+
+#: includes/class-polako-gateway.php:141
+msgid "Filled in from the connection key. Needed only for subscriptions."
+msgstr "Popunjeno iz ključa za povezivanje. Potrebno samo za pretplate."
+
+#: includes/class-polako-gateway.php:146
+msgid "Subscriptions"
+msgstr "Pretplate"
+
+#: includes/class-polako-gateway.php:147
+msgid "Accept subscription products through Polako Finance"
+msgstr "Primaj proizvode na pretplatu preko Polako Finance"
+
+#: includes/class-polako-gateway.php:149
+msgid "Needs the WooCommerce Subscriptions extension and a Company ID. Polako Finance charges the renewals on its own schedule and tells this store each time, so WooCommerce does not run the charge itself."
+msgstr "Potrebni su dodatak WooCommerce Subscriptions i Company ID. Polako Finance naplaćuje obnove po svom rasporedu i svaki put javi prodavnici, pa WooCommerce sam ne pokreće naplatu."
+
+#: includes/class-polako-gateway.php:154
+msgid "VAT position"
+msgstr "Status u PDV-u"
+
+#: includes/class-polako-gateway.php:156
+msgid "Decides the tax figure on the fiscal receipt Polako Finance issues. Choose \"not registered\" only if your company is genuinely outside the VAT system."
+msgstr "Određuje iznos poreza na fiskalnom računu koji izdaje Polako Finance. Izaberite \"nije u sistemu\" samo ako vaša firma zaista nije u sistemu PDV-a."
+
+#: includes/class-polako-gateway.php:160
+msgid "Registered for VAT — use the store's tax rates"
+msgstr "U sistemu PDV-a — koristi poreske stope prodavnice"
+
+#: includes/class-polako-gateway.php:161
+msgid "Not registered for VAT — send every line at 0%"
+msgstr "Nije u sistemu PDV-a — šalji svaku stavku sa 0%"
+
+#: includes/class-polako-gateway.php:165
+msgid "Background check"
+msgstr "Pozadinska provera"
+
+#: includes/class-polako-gateway.php:166
+msgid "Ask Polako Finance about orders still waiting for payment"
+msgstr "Pitaj Polako Finance za porudžbine koje još čekaju plaćanje"
+
+#: includes/class-polako-gateway.php:168
+msgid "Polako Finance sends its notification once and does not retry it. This check finds a payment whose notification never arrived, so a paid order cannot sit unpaid forever. Leave it on."
+msgstr "Polako Finance šalje obaveštenje jednom i ne ponavlja ga. Ova provera nalazi plaćanje čije obaveštenje nikad nije stiglo, pa plaćena porudžbina ne može zauvek da stoji neplaćena. Ostavite uključeno."
+
+#: includes/class-polako-gateway.php:173
+msgid "How far back to check"
+msgstr "Koliko unazad proveravati"
+
+#: includes/class-polako-gateway.php:175
+msgid "Days of unpaid orders the background check looks at on each run. A payment page expires long before this, so a longer window finds nothing extra."
+msgstr "Koliko dana neplaćenih porudžbina pozadinska provera gleda pri svakom pokretanju. Stranica za plaćanje istekne mnogo pre toga, pa duži prozor ne nalazi ništa više."
+
+#: includes/class-polako-gateway.php:184
+msgid "Logging"
+msgstr "Zapisivanje"
+
+#: includes/class-polako-gateway.php:186
+msgid "Where to find it: WooCommerce → Status → Logs, source \"polako\". Buyer names, e-mails and addresses are never written to the log at any level."
+msgstr "Gde se nalazi: WooCommerce → Status → Zapisi, izvor \"polako\". Imena kupaca, e-adrese i adrese se ni na jednom nivou ne upisuju u zapis."
+
+#: includes/class-polako-gateway.php:190
+msgid "Off"
+msgstr "Isključeno"
+
+#: includes/class-polako-gateway.php:191
+msgid "Problems only"
+msgstr "Samo problemi"
+
+#: includes/class-polako-gateway.php:192
+msgid "Everything — turn on while diagnosing, then off"
+msgstr "Sve — uključite dok tražite kvar, pa isključite"
+
+#: includes/class-polako-gateway.php:309
+msgid "We could not find that order. Please try again."
+msgstr "Nismo našli tu porudžbinu. Pokušajte ponovo."
+
+#: includes/class-polako-gateway.php:351
+msgid "This order is already being sent for payment. Please wait a moment and try again."
+msgstr "Ova porudžbina se već šalje na plaćanje. Sačekajte trenutak i pokušajte ponovo."
+
+#: includes/class-polako-gateway.php:372
+#. translators: %s: payment session id.
+msgid "Sent to Polako Finance for payment. Session %s."
+msgstr "Poslato Polako Finance na plaćanje. Sesija %s."
+
+#: includes/class-polako-gateway.php:444
+msgid "Order not found."
+msgstr "Porudžbina nije pronađena."
+
+#: includes/class-polako-gateway.php:451
+msgid "This order has no Polako Finance payment on it, so there is nothing to refund here."
+msgstr "Na ovoj porudžbini nema Polako Finance plaćanja, pa ovde nema šta da se vrati."
+
+#: includes/class-polako-gateway.php:457
+msgid "Enter an amount to refund."
+msgstr "Unesite iznos za povraćaj."
+
+#: includes/class-polako-gateway.php:464
+msgid "Could not read the payment from Polako Finance, so the refund was not sent."
+msgstr "Nismo mogli da pročitamo plaćanje iz Polako Finance, pa povraćaj nije poslat."
+
+#: includes/class-polako-gateway.php:474
+#. translators: %s: formatted amount still refundable.
+msgid "Polako Finance can still refund %s on this payment, which is less than you asked for."
+msgstr "Polako Finance na ovom plaćanju može da vrati još %s, što je manje nego što ste tražili."
+
+#: includes/class-polako-gateway.php:490
+msgid "Refunded in WooCommerce"
+msgstr "Povraćaj urađen u WooCommerce-u"
+
+#: includes/class-polako-gateway.php:500
+#. translators: 1: formatted amount, 2: refund reason.
+msgid "Refunded %1$s through Polako Finance. Reason: %2$s"
+msgstr "Vraćeno %1$s preko Polako Finance. Razlog: %2$s"
+
+#: includes/class-polako-gateway.php:502 includes/class-polako-gateway.php:798
+msgid "not given"
+msgstr "nije naveden"
+
+#: includes/class-polako-gateway.php:729
+#. translators: 1: HTTP status, 2: platform's explanation.
+msgid "Polako Finance refused the request (HTTP %1$d). %2$s"
+msgstr "Polako Finance je odbio zahtev (HTTP %1$d). %2$s"
+
+#: includes/class-polako-gateway.php:731
+msgid "No further detail was given."
+msgstr "Nije dat nijedan dodatni detalj."
+
+#: includes/class-polako-gateway.php:796
+#. translators: 1: where the confirmation came from, 2: transaction id.
+msgid "Payment confirmed by Polako Finance (%1$s). Transaction %2$s."
+msgstr "Polako Finance je potvrdio plaćanje (%1$s). Transakcija %2$s."
+
+#: includes/class-polako-gateway.php:814
+#. translators: %s: where the outcome came from.
+msgid "Polako Finance reported the payment did not go through (%s)."
+msgstr "Polako Finance je javio da plaćanje nije prošlo (%s)."
+
+#: includes/class-polako-order-mapper.php:167
+msgid "Fee"
+msgstr "Naknada"
+
+#: includes/class-polako-order-mapper.php:185
+msgid "The order had no priced lines, so it was sent as a single line."
+msgstr "Porudžbina nije imala stavke sa cenom, pa je poslata kao jedna stavka."
+
+#: includes/class-polako-order-mapper.php:252
+msgid "Adjustment"
+msgstr "Korekcija"
+
+#: includes/class-polako-order-mapper.php:266
+msgid "The order lines could not be made to add up to the total, so the order was sent as a single line. The fiscal receipt will show one line instead of the products."
+msgstr "Stavke porudžbine nisu mogle da se slože u ukupan iznos, pa je porudžbina poslata kao jedna stavka. Fiskalni račun će pokazati jednu stavku umesto proizvoda."
+
+#: includes/class-polako-order-mapper.php:273
+#. translators: %s: WooCommerce order number.
+msgid "Order %s"
+msgstr "Porudžbina %s"
+
+#: includes/class-polako-order-mapper.php:362
+#. translators: %s: two-letter country code.
+msgid "The billing country %s is not one Polako Finance accepts on an address, so the address was sent without it."
+msgstr "Zemlja za naplatu %s nije među onima koje Polako Finance prihvata u adresi, pa je adresa poslata bez nje."
+
+#: includes/class-polako-order-mapper.php:512
+msgid "Item"
+msgstr "Stavka"
+
+#: includes/class-polako-pay-link.php:176
+msgid "Paid through Polako Finance."
+msgstr "Plaćeno preko Polako Finance."
+
+#: includes/class-polako-pay-link.php:184
+msgid "Connect Polako Finance to send a payment link."
+msgstr "Povežite Polako Finance da biste poslali link za plaćanje."
+
+#: includes/class-polako-pay-link.php:190
+msgid "Send this to the buyer by e-mail, chat or SMS. It opens a fresh payment page each time it is used, so it does not expire the way a payment page does."
+msgstr "Pošaljite ovo kupcu e-poštom, porukom ili SMS-om. Svaki put otvara novu stranicu za plaćanje, pa ne ističe kao sama stranica za plaćanje."
+
+#: includes/class-polako-pay-link.php:191
+msgid "Payment link for this order:"
+msgstr "Link za plaćanje ove porudžbine:"
+
+#: includes/class-polako-pay-link.php:200
+msgid "Stays valid while the order is unpaid. The payment page itself is created when the buyer opens it."
+msgstr "Važi dok je porudžbina neplaćena. Sama stranica za plaćanje nastaje kad je kupac otvori."
+
+#: includes/class-polako-pay-link.php:209
+msgid "Opens the payment page as the buyer would see it. This creates a real payment session."
+msgstr "Otvara stranicu za plaćanje onakvu kakvu kupac vidi. Ovo pravi stvarnu sesiju plaćanja."
+
+#: includes/class-polako-pay-link.php:210
+msgid "Open"
+msgstr "Otvori"
+
+#: includes/class-polako-pay-link.php:212
+msgid "To e-mail it to the buyer, pick \"Send the Polako Finance payment link\" from Order actions."
+msgstr "Da biste ga poslali kupcu e-poštom, izaberite \"Pošalji Polako Finance link za plaćanje\" u Radnjama porudžbine."
+
+#: includes/class-polako-pay-link.php:228
+msgid "Send the Polako Finance payment link"
+msgstr "Pošalji Polako Finance link za plaćanje"
+
+#: includes/class-polako-pay-link.php:246
+msgid "No payment link was sent: the order has no e-mail address."
+msgstr "Link za plaćanje nije poslat: porudžbina nema e-adresu."
+
+#: includes/class-polako-pay-link.php:254
+#. translators: 1: store name, 2: order number.
+msgid "%1$s — payment for order %2$s"
+msgstr "%1$s — plaćanje porudžbine %2$s"
+
+#: includes/class-polako-pay-link.php:261
+#. translators: 1: order number, 2: formatted amount.
+msgid "Your order %1$s is waiting for payment of %2$s."
+msgstr "Vaša porudžbina %1$s čeka plaćanje od %2$s."
+
+#: includes/class-polako-pay-link.php:264
+msgid "The link stays valid until the order is paid."
+msgstr "Link važi dok porudžbina ne bude plaćena."
+
+#: includes/class-polako-pay-link.php:270
+msgid "Payment link e-mailed to the buyer."
+msgstr "Link za plaćanje poslat kupcu e-poštom."
+
+#: includes/class-polako-pay-link.php:271
+msgid "The payment link could not be e-mailed. Copy it from the Polako Finance panel and send it yourself."
+msgstr "Link za plaćanje nije mogao da se pošalje e-poštom. Kopirajte ga iz Polako Finance panela i pošaljite sami."
+
+#: includes/class-polako-pay-link.php:310
+msgid "Pay by card now"
+msgstr "Plati karticom odmah"
+
+#: includes/class-polako-payment-marks.php:76
+#. translators: %d: pixel width the row of marks needs.
+msgid "The marks have to sit in one row, and the row is about %dpx wide. Put the shortcode somewhere at least that wide — a footer column with a narrower maximum width will wrap the row onto a second line."
+msgstr "Oznake moraju da stoje u jednom redu, a red je širok oko %dpx. Postavite shortcode negde gde ima bar toliko širine — kolona u podnožju sa manjom najvećom širinom prelomiće red u drugi red."
+
+#: includes/class-polako-reconciler.php:119
+msgid "background check"
+msgstr "pozadinska provera"
+
+#: includes/class-polako-registration-form.php:102
+msgid "Taking you to the card page…"
+msgstr "Vodimo vas na stranicu za karticu…"
+
+#: includes/class-polako-registration-form.php:111
+msgid "Taking you to the secure card page. Please do not close this window."
+msgstr "Vodimo vas na bezbednu stranicu za karticu. Nemojte zatvarati ovaj prozor."
+
+#: includes/class-polako-registration-form.php:119
+msgid "Continue to the card page"
+msgstr "Nastavi na stranicu za karticu"
+
+#: includes/class-polako-return.php:53
+msgid "The payment did not go through. You can try again below, or choose another payment method."
+msgstr "Plaćanje nije prošlo. Možete pokušati ponovo ispod ili izabrati drugi način plaćanja."
+
+#: includes/class-polako-return.php:61
+msgid "Your payment is still being confirmed. We will e-mail you as soon as it is through — there is no need to pay again."
+msgstr "Vaše plaćanje se još potvrđuje. Javićemo vam e-poštom čim prođe — nema potrebe da plaćate ponovo."
+
+#: includes/class-polako-return.php:157
+msgid "buyer returned"
+msgstr "kupac se vratio"
+
+#: includes/class-polako-settings.php:171
+msgid "Paste the connection key from your Polako Finance dashboard."
+msgstr "Nalepite ključ za povezivanje iz svog Polako Finance kabineta."
+
+#: includes/class-polako-settings.php:188
+msgid "That does not look like a Polako Finance connection key. Copy it again from Settings → Integrations in your dashboard, or enter the Platform ID and API key separately below."
+msgstr "To ne liči na Polako Finance ključ za povezivanje. Kopirajte ga ponovo iz Podešavanja → Integracije u svom kabinetu ili unesite Platform ID i API ključ odvojeno ispod."
+
+#: includes/class-polako-settings.php:193
+msgid "The Platform ID in that key is not a valid identifier."
+msgstr "Platform ID u tom ključu nije ispravan identifikator."
+
+#: includes/class-polako-settings.php:196
+msgid "The API key in that key is too short to be real."
+msgstr "API ključ u tom ključu je prekratak da bi bio stvaran."
+
+#: includes/class-polako-settings.php:199
+msgid "The Company ID in that key is not a valid identifier."
+msgstr "Company ID u tom ključu nije ispravan identifikator."
+
+#: includes/class-polako-status.php:97
+#. translators: %s: reason reported by the platform.
+msgid "Polako Finance gave the reason: %s"
+msgstr "Polako Finance je naveo razlog: %s"
+
+#: includes/class-polako-subscriptions.php:169
+msgid "Subscriptions are not switched on for this store."
+msgstr "Pretplate nisu uključene za ovu prodavnicu."
+
+#: includes/class-polako-subscriptions.php:174
+msgid "We could not find the subscription behind this order."
+msgstr "Nismo našli pretplatu iza ove porudžbine."
+
+#: includes/class-polako-subscriptions.php:180
+msgid "Please order one subscription at a time — we cannot start several on one card in one go."
+msgstr "Poručujte jednu po jednu pretplatu — ne možemo da pokrenemo više njih na jednoj kartici odjednom."
+
+#: includes/class-polako-subscriptions.php:195
+msgid "This billing cycle cannot be charged through Polako Finance."
+msgstr "Ovaj ciklus naplate ne može da se naplati preko Polako Finance."
+
+#: includes/class-polako-subscriptions.php:204
+msgid "A subscription has to have an amount to charge."
+msgstr "Pretplata mora da ima iznos za naplatu."
+
+#: includes/class-polako-subscriptions.php:213
+msgid "Polako Finance cannot charge a subscription in this currency."
+msgstr "Polako Finance ne može da naplati pretplatu u ovoj valuti."
+
+#: includes/class-polako-subscriptions.php:220
+msgid "An e-mail address is needed to start a subscription."
+msgstr "Za pokretanje pretplate potrebna je e-adresa."
+
+#: includes/class-polako-subscriptions.php:249
+#. translators: 1: HTTP status, 2: platform's explanation.
+msgid "Polako Finance refused to start the subscription (HTTP %1$d). %2$s"
+msgstr "Polako Finance je odbio da pokrene pretplatu (HTTP %1$d). %2$s"
+
+#: includes/class-polako-subscriptions.php:270
+msgid "Polako Finance did not return a card registration page."
+msgstr "Polako Finance nije vratio stranicu za registraciju kartice."
+
+#: includes/class-polako-subscriptions.php:281
+#. translators: %s: platform subscription id.
+msgid "Subscription %s opened at Polako Finance. The buyer is registering their card."
+msgstr "Pretplata %s otvorena kod Polako Finance. Kupac registruje svoju karticu."
+
+#: includes/class-polako-subscriptions.php:407
+msgid "Polako Finance will retry the failed charge."
+msgstr "Polako Finance će ponoviti neuspelu naplatu."
+
+#: includes/class-polako-subscriptions.php:411
+msgid "Paused at Polako Finance."
+msgstr "Pauzirano kod Polako Finance."
+
+#: includes/class-polako-subscriptions.php:415
+msgid "Resumed at Polako Finance."
+msgstr "Nastavljeno kod Polako Finance."
+
+#: includes/class-polako-subscriptions.php:424
+msgid "Cancelled at Polako Finance."
+msgstr "Otkazano kod Polako Finance."
+
+#: includes/class-polako-subscriptions.php:425
+msgid "Stopped at Polako Finance — the card is no longer usable for recurring charges."
+msgstr "Zaustavljeno kod Polako Finance — kartica se više ne može koristiti za ponavljajuće naplate."
+
+#: includes/class-polako-subscriptions.php:529
+#. translators: %s: amount charged.
+msgid "Polako Finance charged %s but WooCommerce Subscriptions could not create a renewal order."
+msgstr "Polako Finance je naplatio %s ali WooCommerce Subscriptions nije mogao da napravi porudžbinu obnove."
+
+#: includes/class-polako-subscriptions.php:545
+#. translators: %s: amount charged.
+msgid "Polako Finance charged %s but the renewal order could not be created. Please record it by hand."
+msgstr "Polako Finance je naplatio %s ali porudžbina obnove nije mogla da se napravi. Zabeležite je ručno."
+
+#: includes/class-polako-subscriptions.php:556
+#. translators: %s: amount charged.
+msgid "Renewal of %s charged by Polako Finance."
+msgstr "Polako Finance je naplatio obnovu od %s."
+
+#: includes/class-polako-subscriptions.php:593
+msgid "Card registered at Polako Finance, and the first period charged with it."
+msgstr "Kartica registrovana kod Polako Finance i prvi period naplaćen njome."
+
+#: includes/class-polako-subscriptions.php:599
+msgid "Card registered and the first period paid."
+msgstr "Kartica registrovana i prvi period plaćen."
+
+#: includes/class-polako-subscriptions.php:633
+#. translators: %s: error classification from the platform.
+msgid "Polako Finance could not take the charge%s. It will keep trying on its own schedule."
+msgstr "Polako Finance nije mogao da naplati%s. Nastaviće da pokušava po svom rasporedu."
+
+#: includes/class-polako-subscriptions.php:656
+#. translators: %s: reason given by the platform.
+msgid "The card could not be registered at Polako Finance: %s"
+msgstr "Kartica nije mogla da se registruje kod Polako Finance: %s"
+
+#: includes/class-polako-subscriptions.php:657
+msgid "no reason given"
+msgstr "razlog nije naveden"
+
+#: includes/class-polako-subscriptions.php:663
+msgid "The card could not be registered at Polako Finance."
+msgstr "Kartica nije mogla da se registruje kod Polako Finance."
+
+#: includes/class-polako-subscriptions.php:666
+msgid "Card registration failed."
+msgstr "Registracija kartice nije uspela."
+
+#: includes/class-polako-subscriptions.php:731
+msgid "Cancelled in the store"
+msgstr "Otkazano u prodavnici"
+
+#: includes/class-polako-subscriptions.php:739
+msgid "Polako Finance already had this subscription stopped."
+msgstr "Polako Finance je ovu pretplatu već imao zaustavljenu."
+
+#: includes/class-polako-subscriptions.php:746
+#. translators: %d: HTTP status.
+msgid "WARNING: Polako Finance did not confirm the cancellation (HTTP %d). Charges may continue — cancel it in the Polako Finance dashboard as well."
+msgstr "UPOZORENJE: Polako Finance nije potvrdio otkazivanje (HTTP %d). Naplate mogu da se nastave — otkažite je i u Polako Finance kabinetu."
+
+#: includes/class-polako-subscriptions.php:764
+msgid "Polako Finance confirmed the subscription is stopped. No further charges will be taken."
+msgstr "Polako Finance je potvrdio da je pretplata zaustavljena. Dalje naplate neće biti."
+
+#: includes/class-polako-subscriptions.php:781
+#. translators: %s: short machine-readable reason.
+msgid "Polako Finance could not start the subscription: %s"
+msgstr "Polako Finance nije mogao da pokrene pretplatu: %s"
+
+#: polako-gateway-for-woocommerce.php:218
+msgid "Polako Gateway needs WooCommerce. Activate WooCommerce and this payment method will appear under WooCommerce → Settings → Payments."
+msgstr "Polako Gateway-u je potreban WooCommerce. Aktivirajte WooCommerce i ovaj način plaćanja pojaviće se pod WooCommerce → Podešavanja → Plaćanja."
+
+#. Plugin Name of the plugin/theme
+msgid "Polako Gateway for WooCommerce"
+msgstr "Polako Gateway za WooCommerce"
+
+#. Description of the plugin/theme
+msgid "Card payments and subscriptions in Serbia. One connection key and the plugin sets itself up."
+msgstr "Plaćanje karticom i pretplate u Srbiji. Jedan ključ za povezivanje i plugin se sam podesi."
+
+#. Author URI of the plugin/theme
+msgid "https://polako-finance.com"
+msgstr "https://polako-finance.com"

@@ -52,7 +52,15 @@ final class WC_Polako_Blocks_Support extends AbstractPaymentMethodType {
 			$version,
 			true
 		);
-		wp_set_script_translations( 'wc-polako-blocks-integration', 'polako-gateway-for-woocommerce' );
+		// The third argument is what makes this work for a plugin installed from a
+		// zip: without a path WordPress looks only in `wp-content/languages/plugins`,
+		// which is where it puts translations for plugins from wordpress.org and
+		// nowhere this plugin's own files ever reach.
+		wp_set_script_translations(
+			'wc-polako-blocks-integration',
+			'polako-gateway-for-woocommerce',
+			WC_GATEWAY_POLAKO_PATH . '/languages'
+		);
 
 		return array( 'wc-polako-blocks-integration' );
 	}

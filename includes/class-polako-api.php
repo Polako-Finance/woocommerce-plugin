@@ -236,7 +236,23 @@ class Polako_API {
 			)
 		);
 
-		return self::request( 'POST', '/v1/client-platform/self-register/signed', $payload, self::TIMEOUT_INTERACTIVE );
+		$result = self::request( 'POST', '/v1/client-platform/self-register/signed', $payload, self::TIMEOUT_INTERACTIVE );
+
+		// A 404 here is not a missing thing, it is a missing *route*: the
+		// endpoint is newer than the Polako Finance build this store is talking
+		// to. Left alone it surfaces the generic 404 text — "could not find this
+		// payment" — to a merchant who was registering addresses and never
+		// mentioned a payment. Say what actually happened and what to do, which
+		// is the manual path the settings screen already offers.
+		if ( is_wp_error( $result ) && 404 === self::status_of( $result ) ) {
+			return new WP_Error(
+				'polako_self_register_unavailable',
+				__( 'This Polako Finance system cannot register a store\'s addresses by itself yet. Nothing is wrong with your key — copy the three addresses below and send them to Polako Finance, and payments work as soon as they are in place.', 'polako-gateway-for-woocommerce' ),
+				$result->get_error_data()
+			);
+		}
+
+		return $result;
 	}
 
 	/**
