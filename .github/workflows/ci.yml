@@ -115,6 +115,20 @@ jobs:
             }
           done
 
+      # The other half, and the one that actually caught something: adding a
+      # file to the repository root puts it in the merchant's download unless
+      # the exclude list already names it. .gitattributes and .github/ both
+      # shipped once before this check existed.
+      - name: And nothing that only matters to us is
+        run: |
+          for f in .github/ .gitattributes .gitignore package.json package-lock.json \
+                   composer.lock webpack.config.js README.md src/ tools/ tests/ node_modules/; do
+            if unzip -l polako-gateway-for-woocommerce.zip | grep -q "$f"; then
+              echo "::error::$f is in the release archive — add it to composer.json's archive.exclude"
+              exit 1
+            fi
+          done
+
       - uses: actions/upload-artifact@v4
         with:
           name: polako-gateway-for-woocommerce
