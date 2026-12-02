@@ -14,6 +14,7 @@ listens, and switches the payment method on.
 | One notification endpoint for every shape Polako Finance sends — payments, refunds, subscription events, failed card registrations | `includes/class-polako-callback.php` |
 | Buyer return: session id in, the buyer's own order page out | `includes/class-polako-return.php` |
 | Refunds from the WooCommerce order screen, whole or partial | `WC_Gateway_Polako::process_refund` |
+| A payment link the merchant can send, that does not expire | `includes/class-polako-pay-link.php` |
 | Background check that catches a notification that never arrived | `includes/class-polako-reconciler.php` |
 | Subscriptions through WooCommerce Subscriptions, with the schedule on Polako Finance's side | `includes/class-polako-subscriptions.php` |
 | Connect flow, store checks, the three addresses | `includes/class-polako-admin.php` |
@@ -82,9 +83,14 @@ setting switched on.
 The schedule belongs to Polako Finance. The gateway declares
 `gateway_scheduled_payments`, so WooCommerce Subscriptions does not run renewals
 on its own clock — Polako Finance decides when the next charge is due, retries a
-decline through its own dunning, and tells the store each time. The first charge
-is taken at sign-up; later ones arrive as `charge_succeeded` and become renewal
-orders.
+decline through its own dunning, and tells the store each time.
+
+**Registering the card is the payment.** The processor's hosted page has no
+zero-amount mode: the buyer passes 3-D Secure once and the first period is
+captured there and then, as an ordinary sale with a receipt and a refund path.
+So the parent order is paid by the registration, the cadence starts one interval
+later, and later charges arrive as `charge_succeeded` and become renewal orders.
+Nothing asks for a first charge — asking would take a second period.
 
 What has no faithful representation on the platform, and is therefore refused at
 checkout with a reason rather than accepted and then behaving unlike what the
@@ -102,6 +108,41 @@ Cancelling in WooCommerce — by the merchant or by the buyer in My Account —
 stops the charges: the plugin calls the platform's signed cancellation. If that
 call fails the subscription carries a warning note and an admin notice appears,
 because the alternative is a buyer being charged for something they cancelled.
+
+## What the buyer can pay with
+
+The plugin opens a payment page; **which methods appear on it is decided in your
+Polako Finance dashboard, not here.** Enable a method there and it shows up for
+buyers coming from this store on their next payment — no plugin setting, no
+update, nothing to deploy.
+
+That includes **IPS QR**, Serbia's instant-payment scheme: the buyer scans the
+code in their banking app and the money arrives immediately, with no card fee.
+Merchants routinely assume this plugin is card-only because nothing here says
+otherwise — it is not. Card (Visa, Mastercard, DinaCard) with 3-D Secure is
+simply the method most merchants have switched on.
+
+If a method you expect is missing from the payment page, it is switched off for
+your company — ask Polako Finance to enable it rather than looking for a
+setting in WooCommerce.
+
+## Sending a payment link
+
+For an order taken over the phone, by e-mail, or one the buyer abandoned, the
+order screen carries a **Polako Finance** panel with a link you can send however
+you like. *Order actions → Send the Polako Finance payment link* e-mails it, and
+WooCommerce's own "customer invoice" e-mail carries it too.
+
+The link is deliberately not a link to a payment page. A payment page expires
+after the session timeout on your account — twenty minutes by default — so a
+link pasted into an e-mail would be dead before it was read. This one points
+back at the store and opens the payment page at the moment the buyer clicks it:
+valid for as long as the order is unpaid, and the same claim as the checkout
+behind it, so clicking twice does not open two chargeable sessions. Once the
+order is paid, the link shows the buyer their order instead.
+
+Its capability is the order key, exactly as for WooCommerce's own pay-for-order
+links — anyone holding the link can pay that order, and nothing else.
 
 ## Payment marks
 

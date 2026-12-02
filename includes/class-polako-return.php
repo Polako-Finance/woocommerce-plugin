@@ -77,7 +77,19 @@ class Polako_Return {
 				// signed status call.
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'session_id' => array(
+					'session_id'   => array(
+						'required' => false,
+						'type'     => 'string',
+					),
+					// A card registration comes back here too, and it has no
+					// session the buyer could be given: the platform fills
+					// {session_id} only on a payment redirect. It is identified
+					// by the store's own subscription instead.
+					'subscription' => array(
+						'required' => false,
+						'type'     => 'integer',
+					),
+					'key'          => array(
 						'required' => false,
 						'type'     => 'string',
 					),
@@ -97,12 +109,39 @@ class Polako_Return {
 	}
 
 	/**
+	 * Where a buyer returns after registering a card for a subscription.
+	 *
+	 * Not the payment return above: the platform substitutes `{session_id}`
+	 * only when it redirects from a payment session, so a registration sent to
+	 * that address would arrive with the placeholder still in it. The store's
+	 * own subscription identifies it, and the parent order's key is the
+	 * capability — the same one WooCommerce uses for its own order links.
+	 *
+	 * @param WC_Order $subscription WooCommerce subscription.
+	 * @param WC_Order $parent       Its parent order.
+	 */
+	public static function registration_url( WC_Order $subscription, WC_Order $parent ): string {
+		return add_query_arg(
+			array(
+				'subscription' => $subscription->get_id(),
+				'key'          => $parent->get_order_key(),
+			),
+			rest_url( self::REST_NAMESPACE . self::REST_ROUTE )
+		);
+	}
+
+	/**
 	 * Work out where this buyer should actually be.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response Always a redirect.
 	 */
 	public static function handle( WP_REST_Request $request ) {
+		$subscription_id = (int) $request->get_param( 'subscription' );
+		if ( $subscription_id > 0 ) {
+			return self::handle_registration( $subscription_id, (string) $request->get_param( 'key' ) );
+		}
+
 		$session_id = (string) $request->get_param( 'session_id' );
 
 		if ( ! Polako_Settings::is_uuid( $session_id ) ) {
@@ -140,6 +179,65 @@ class Polako_Return {
 		// thank-you page for a payment that has not landed.
 		return self::redirect(
 			add_query_arg( self::NOTICE_ARG, 'pending', $order->get_checkout_order_received_url() )
+		);
+	}
+
+	/**
+	 * A buyer coming back from registering a card.
+	 *
+	 * The registration is the payment on the processor in use — the hosted page
+	 * has no zero-amount mode, so the full amount was captured as an ordinary
+	 * sale. The parent order is therefore settled by the registration's own
+	 * outcome, which is read from the platform rather than inferred from the
+	 * buyer having arrived here.
+	 *
+	 * @param int    $subscription_id WooCommerce subscription id.
+	 * @param string $key             The parent order's key.
+	 * @return WP_REST_Response
+	 */
+	private static function handle_registration( int $subscription_id, string $key ): WP_REST_Response {
+		$subscription = function_exists( 'wcs_get_subscription' ) ? wcs_get_subscription( $subscription_id ) : null;
+		if ( ! $subscription instanceof WC_Order ) {
+			return self::redirect( self::fallback_url() );
+		}
+
+		$parent = $subscription->get_parent();
+		if ( ! $parent instanceof WC_Order || '' === $key || ! hash_equals( $parent->get_order_key(), $key ) ) {
+			Polako_Logger::warning( 'registration_return.rejected', array( 'subscription' => $subscription_id ) );
+			return self::redirect( self::fallback_url() );
+		}
+
+		$platform_id = (string) $subscription->get_meta( Polako_Subscriptions::META_PLATFORM_ID );
+		if ( '' === $platform_id ) {
+			return self::redirect( $parent->get_view_order_url() );
+		}
+
+		$outcome = Polako_API::registration_outcome( $platform_id );
+
+		Polako_Logger::info(
+			'registration_return',
+			array(
+				'subscription' => $subscription_id,
+				'outcome'      => $outcome,
+			)
+		);
+
+		if ( 'registered' === $outcome ) {
+			Polako_Subscriptions::settle_registration( $subscription, $parent );
+			return self::redirect( $parent->get_checkout_order_received_url() );
+		}
+
+		if ( 'registration_failed' === $outcome ) {
+			Polako_Subscriptions::fail_registration( $subscription, '' );
+			return self::redirect(
+				add_query_arg( self::NOTICE_ARG, 'failed', $parent->get_checkout_payment_url() )
+			);
+		}
+
+		// Still settling, or the status could not be read. Say so rather than
+		// claiming either outcome; the platform's own webhooks will finish it.
+		return self::redirect(
+			add_query_arg( self::NOTICE_ARG, 'pending', $parent->get_checkout_order_received_url() )
 		);
 	}
 

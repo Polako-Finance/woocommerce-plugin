@@ -5,7 +5,7 @@
  * Author: Polako Finance
  * Author URI: https://polako-finance.com
  * License: GPL-3.0
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires Plugins: woocommerce
  * Requires at least: 6.7
  * Tested up to: 6.9
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit();
 
-define( 'WC_GATEWAY_POLAKO_VERSION', '1.0.0' );
+define( 'WC_GATEWAY_POLAKO_VERSION', '1.1.0' );
 define( 'WC_GATEWAY_POLAKO_FILE', __FILE__ );
 define( 'WC_GATEWAY_POLAKO_URL', untrailingslashit( plugins_url( '/', __FILE__ ) ) );
 define( 'WC_GATEWAY_POLAKO_PATH', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
@@ -73,6 +73,7 @@ add_action(
 			'includes/class-polako-subscriptions.php',
 			'includes/class-polako-callback.php',
 			'includes/class-polako-return.php',
+			'includes/class-polako-pay-link.php',
 			'includes/class-polako-reconciler.php',
 			'includes/class-polako-payment-marks.php',
 			'includes/class-polako-admin.php',
@@ -87,6 +88,7 @@ add_action(
 
 		Polako_Callback::init();
 		Polako_Return::init();
+		Polako_Pay_Link::init();
 		Polako_Registration_Form::init();
 		Polako_Reconciler::init();
 		Polako_Payment_Marks::init();
