@@ -118,10 +118,15 @@ class Polako_Return {
 		$outcome = Polako_Status::settle( $order, $session_id, __( 'buyer returned', 'polako-gateway-for-woocommerce' ) );
 
 		// Re-read: `settle` may have completed the order through WooCommerce,
-		// which writes the status on its own copy.
-		$order = wc_get_order( $order->get_id() );
+		// which writes the status on its own copy. A failure to re-read is not a
+		// reason to lose the buyer — the outcome is already known, and the
+		// pre-settle object still carries the keys its URLs are built from.
+		$fresh = wc_get_order( $order->get_id() );
+		if ( $fresh instanceof WC_Order ) {
+			$order = $fresh;
+		}
 
-		if ( Polako_Status::PAID === $outcome || ( $order instanceof WC_Order && $order->is_paid() ) ) {
+		if ( Polako_Status::PAID === $outcome || $order->is_paid() ) {
 			return self::redirect( $order->get_checkout_order_received_url() );
 		}
 

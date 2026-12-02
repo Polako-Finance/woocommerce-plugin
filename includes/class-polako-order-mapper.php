@@ -397,14 +397,20 @@ class Polako_Order_Mapper {
 	 * rather than having its checkout fail. `strtok(get_locale())` — what this
 	 * used to do — sent `de` from a German store straight into that 422.
 	 *
-	 * @param WC_Order $order Order, whose own locale wins if WooCommerce recorded one.
+	 * @param WC_Order|null $order Order, whose own locale wins if WooCommerce
+	 *                             recorded one. Null when the question is about
+	 *                             the store rather than an order — which is why
+	 *                             it is optional rather than answered with a
+	 *                             throwaway order object.
 	 */
-	public static function language( WC_Order $order ): string {
+	public static function language( ?WC_Order $order = null ): string {
 		$candidates = array();
 
-		$order_locale = $order->get_meta( 'wpml_language' );
-		if ( is_string( $order_locale ) && '' !== $order_locale ) {
-			$candidates[] = $order_locale;
+		if ( null !== $order ) {
+			$order_locale = $order->get_meta( 'wpml_language' );
+			if ( is_string( $order_locale ) && '' !== $order_locale ) {
+				$candidates[] = $order_locale;
+			}
 		}
 
 		if ( function_exists( 'determine_locale' ) ) {
@@ -427,8 +433,8 @@ class Polako_Order_Mapper {
 		 * The language used when the store's own locale is not one the payment
 		 * page speaks.
 		 *
-		 * @param string   $language Default fallback language.
-		 * @param WC_Order $order    Order being paid for.
+		 * @param string        $language Default fallback language.
+		 * @param WC_Order|null $order    Order being paid for, if there is one.
 		 */
 		return apply_filters( 'polako_fallback_language', 'sr', $order );
 	}

@@ -234,7 +234,7 @@ class Polako_Admin {
 				'error_url'    => Polako_Return::url(),
 				'main_page_url' => home_url( '/' ),
 				'terms_url'    => self::terms_url(),
-				'languages'    => array( Polako_Order_Mapper::language( self::dummy_order() ) ),
+				'languages'    => array( Polako_Order_Mapper::language() ),
 			)
 		);
 
@@ -279,11 +279,6 @@ class Polako_Admin {
 			}
 		}
 		return home_url( '/' );
-	}
-
-	/** A throwaway order, only so the language resolver has something to read. */
-	private static function dummy_order(): WC_Order {
-		return new WC_Order();
 	}
 
 	// -----------------------------------------------------------------------
