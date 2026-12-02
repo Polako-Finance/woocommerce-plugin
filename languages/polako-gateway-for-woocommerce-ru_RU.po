@@ -369,35 +369,39 @@ msgstr "Polako Finance не вернул страницу оплаты."
 msgid "Subscriptions need the Company ID as well as the connection key."
 msgstr "Подпискам нужен Company ID, а не только ключ подключения."
 
-#: includes/class-polako-api.php:271
+#: includes/class-polako-api.php:250
+msgid "This Polako Finance system cannot register a store's addresses by itself yet. Nothing is wrong with your key — copy the three addresses below and send them to Polako Finance, and payments work as soon as they are in place."
+msgstr "Эта система Polako Finance пока не умеет сама регистрировать адреса магазина. С вашим ключом всё в порядке — скопируйте три адреса ниже и отправьте их в Polako Finance, и платежи заработают, как только их пропишут."
+
+#: includes/class-polako-api.php:287
 msgid "Polako Finance rejected these credentials. Check the connection key, and that it is for the environment selected above."
 msgstr "Polako Finance отклонил эти доступы. Проверьте ключ подключения и то, что он для окружения, выбранного выше."
 
-#: includes/class-polako-api.php:389
+#: includes/class-polako-api.php:405
 msgid "Could not reach Polako Finance. Please try again in a moment."
 msgstr "Polako Finance недоступен. Попробуйте ещё раз через мгновение."
 
-#: includes/class-polako-api.php:445
+#: includes/class-polako-api.php:461
 msgid "This store is not authorised to take payments through Polako Finance. The shop manager has been told."
 msgstr "У этого магазина нет прав принимать платежи через Polako Finance. Владельцу магазина сообщено."
 
-#: includes/class-polako-api.php:447
+#: includes/class-polako-api.php:463
 msgid "Polako Finance could not find this payment."
 msgstr "Polako Finance не нашёл этот платёж."
 
-#: includes/class-polako-api.php:449
+#: includes/class-polako-api.php:465
 msgid "Polako Finance refused this request as a duplicate or an unsupported state."
 msgstr "Polako Finance отклонил запрос как дубль или как неподдерживаемое состояние."
 
-#: includes/class-polako-api.php:451
+#: includes/class-polako-api.php:467
 msgid "Polako Finance rejected the order details. The shop manager has been told."
 msgstr "Polako Finance отклонил состав заказа. Владельцу магазина сообщено."
 
-#: includes/class-polako-api.php:453
+#: includes/class-polako-api.php:469
 msgid "Polako Finance is temporarily unavailable. Please try again in a moment."
 msgstr "Polako Finance временно недоступен. Попробуйте ещё раз через мгновение."
 
-#: includes/class-polako-api.php:455
+#: includes/class-polako-api.php:471
 msgid "Polako Finance could not process this request."
 msgstr "Polako Finance не смог обработать этот запрос."
 

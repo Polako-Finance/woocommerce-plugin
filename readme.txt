@@ -142,6 +142,12 @@ Get in touch via the [website](https://polako-finance.com).
 
 == Upgrade Notice ==
 
+= 1.2.0 =
+The settings screen, the store checks and everything a buyer reads now follow
+your store's language: Serbian, Russian or English. Nothing to configure. Until
+now the plugin could not load a translation at all, so a store set to Serbian
+still read English.
+
 = 1.1.0 =
 Adds a payment link you can send for an unpaid order. Nothing to configure.
 
@@ -153,8 +159,9 @@ of order that used to fail at checkout now go through — see the changelog.
 == Changelog ==
 
 = 1.2.0 - 2026-12-02 =
- * The plugin speaks Serbian and Russian: every one of its 230 strings, in the settings screen, the store checks, the order screen and what the buyer reads. It follows the store's own language setting — nothing to choose
+ * The plugin speaks Serbian and Russian: every one of its 231 strings, in the settings screen, the store checks, the order screen and what the buyer reads. It follows the store's own language setting — nothing to choose
  * Fixed: the plugin never loaded a translation at all. It declared a Text Domain and a Domain Path in its header but called neither load_plugin_textdomain() nor passed a path to wp_set_script_translations(), so WordPress looked only where it keeps translations for plugins from wordpress.org — and this one is installed from a zip. Any translation, ours or a merchant's own, was ignored
+ * Fixed: on a Polako Finance system without the self-registration endpoint, Connect told the merchant "could not find this payment" — a 404 about a route read as a 404 about a payment. It now says the addresses have to be sent by hand, and that the key is fine
  * The release zip no longer carries the build rig: package-lock.json alone was 806 KB of the download, and src/, composer.lock and webpack.config.js are not read at runtime either
 
 = 1.1.0 - 2026-12-02 =
