@@ -157,8 +157,9 @@ class Polako_API {
 	public static function cancel_subscription( string $subscription_id, string $reason = '' ) {
 		$platform_id = Polako_Settings::platform_id();
 		$api_key     = Polako_Settings::api_key();
+		$company_id  = Polako_Settings::company_id();
 
-		if ( '' === $platform_id || '' === $api_key ) {
+		if ( '' === $platform_id || '' === $api_key || '' === $company_id ) {
 			return new WP_Error( 'polako_not_configured', __( 'Polako Finance is not connected yet.', 'polako-gateway-for-woocommerce' ) );
 		}
 
@@ -169,9 +170,12 @@ class Polako_API {
 			'signature'       => self::sign_scoped( 'cancel', $subscription_id, $platform_id, $api_key ),
 		);
 
+		// Company-scoped, like subscribe: the only route in the subscriptions
+		// API without a company in its path is the public status, and that is
+		// an invariant the platform guards on purpose.
 		return self::request(
 			'POST',
-			'/v1/subscriptions/' . rawurlencode( $subscription_id ) . '/cancel/signed',
+			'/v1/company/' . rawurlencode( $company_id ) . '/subscriptions/' . rawurlencode( $subscription_id ) . '/cancel/signed',
 			$payload,
 			self::TIMEOUT_BACKGROUND
 		);
