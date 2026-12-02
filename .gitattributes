@@ -1,0 +1,10 @@
+# A .mo is a binary catalogue with byte offsets in its header. Git's own
+# heuristic currently treats it as binary, but if it ever guessed "text" on a
+# Windows clone, line-ending conversion would shift every offset and the
+# catalogue would load as English with no error anywhere. Say it outright.
+*.mo binary
+
+# A .po is text, but gettext tooling and our own compiler read it line by line;
+# keep it LF everywhere so a clone on Windows does not rewrite every file.
+*.po text eol=lf
+*.pot text eol=lf
