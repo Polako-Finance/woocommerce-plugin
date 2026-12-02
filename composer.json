@@ -1,6 +1,6 @@
 {
 	"name": "polako-finance/polako-gateway-for-woocommerce",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"description": "Card payments and subscriptions in Serbia, set up with one connection key",
 	"type": "wordpress-plugin",
 	"license": "GPL-3.0",
@@ -17,6 +17,8 @@
 			"/vendor",
 			"/wp-content",
 			"/plugin-svn",
+			"/src",
+			"/tools",
 			"*.xml.dist",
 			"*.zip",
 			".eslint*",
@@ -24,7 +26,12 @@
 			".nvmrc",
 			".prettier*",
 			"docker-compose.yml",
-			"GETTING_STARTED.md"
+			"GETTING_STARTED.md",
+			"README.md",
+			"package.json",
+			"package-lock.json",
+			"composer.lock",
+			"webpack.config.js"
 		]
 	},
 	"scripts": {

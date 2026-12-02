@@ -1,5 +1,10 @@
 *** Polako Finance Changelog ***
 
+= 1.2.0 - 2026-12-02 =
+ * The plugin speaks Serbian and Russian: every one of its 230 strings, in the settings screen, the store checks, the order screen and what the buyer reads
+ * Fixed: the plugin never loaded a translation at all. It declared a Text Domain and a Domain Path in its header but called neither load_plugin_textdomain() nor passed a path to wp_set_script_translations(), so WordPress looked only where it keeps translations for plugins from wordpress.org — and this one is installed from a zip. Any translation, ours or a merchant's own, was ignored
+ * The release zip no longer carries the build rig: package-lock.json alone was 806 KB of the download, and src/, composer.lock and webpack.config.js are not read at runtime either
+
 = 1.1.0 - 2026-12-02 =
  * A payment link for an unpaid order: a panel on the order screen, an order action that e-mails it, and the link inside WooCommerce's own customer-invoice e-mail
  * The link does not expire — the payment page is created when the buyer opens it, not when you send it

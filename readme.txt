@@ -4,7 +4,7 @@ Tags: credit card, polako finance, subscriptions, serbia, payment gateway
 Requires at least: 6.7
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -32,6 +32,8 @@ on.
 * **A payment link** for an order taken by phone or e-mail, or one the buyer
   abandoned — send it however you like; it does not expire.
 * **The acquirer's payment marks** as a shortcode, placed where you want them.
+* **Serbian, Russian and English**, following your store's own language
+  setting. There is nothing to choose and no language pack to download.
 
 = Get started =
 
@@ -149,6 +151,11 @@ environment setting and the old notification address keeps working. Four classes
 of order that used to fail at checkout now go through — see the changelog.
 
 == Changelog ==
+
+= 1.2.0 - 2026-12-02 =
+ * The plugin speaks Serbian and Russian: every one of its 230 strings, in the settings screen, the store checks, the order screen and what the buyer reads. It follows the store's own language setting — nothing to choose
+ * Fixed: the plugin never loaded a translation at all. It declared a Text Domain and a Domain Path in its header but called neither load_plugin_textdomain() nor passed a path to wp_set_script_translations(), so WordPress looked only where it keeps translations for plugins from wordpress.org — and this one is installed from a zip. Any translation, ours or a merchant's own, was ignored
+ * The release zip no longer carries the build rig: package-lock.json alone was 806 KB of the download, and src/, composer.lock and webpack.config.js are not read at runtime either
 
 = 1.1.0 - 2026-12-02 =
  * A payment link for an unpaid order: a panel on the order screen, an order action that e-mails it, and the link inside WooCommerce's own customer-invoice e-mail

@@ -5,7 +5,7 @@
  * Author: Polako Finance
  * Author URI: https://polako-finance.com
  * License: GPL-3.0
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires Plugins: woocommerce
  * Requires at least: 6.7
  * Tested up to: 6.9
@@ -21,10 +21,38 @@
 
 defined( 'ABSPATH' ) || exit();
 
-define( 'WC_GATEWAY_POLAKO_VERSION', '1.1.0' );
+define( 'WC_GATEWAY_POLAKO_VERSION', '1.2.0' );
 define( 'WC_GATEWAY_POLAKO_FILE', __FILE__ );
 define( 'WC_GATEWAY_POLAKO_URL', untrailingslashit( plugins_url( '/', __FILE__ ) ) );
 define( 'WC_GATEWAY_POLAKO_PATH', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
+
+/**
+ * Load the Serbian and Russian translations shipped inside the plugin.
+ *
+ * WordPress finds a plugin's translations on its own only for plugins it
+ * installed from wordpress.org, where they live in `wp-content/languages/plugins`.
+ * This one is installed from a zip, so its `.mo` files sit in its own
+ * `/languages` and nothing points WordPress at them until this call registers
+ * the path. Without it every string below falls back to English however the
+ * store's language is set — which is how the plugin behaved up to 1.1.0.
+ *
+ * On `init` rather than earlier: since 6.7 WordPress warns about a textdomain
+ * loaded before the point translations can be resolved, and a merchant does not
+ * need a notice for something that is working.
+ *
+ * A translation the merchant drops into `wp-content/languages/plugins` still
+ * wins — WordPress reads that location first and a later `.mo` only fills gaps.
+ */
+add_action(
+	'init',
+	static function () {
+		load_plugin_textdomain(
+			'polako-gateway-for-woocommerce',
+			false,
+			dirname( plugin_basename( __FILE__ ) ) . '/languages'
+		);
+	}
+);
 
 /**
  * Declare what this plugin is compatible with.
