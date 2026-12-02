@@ -83,9 +83,14 @@ setting switched on.
 The schedule belongs to Polako Finance. The gateway declares
 `gateway_scheduled_payments`, so WooCommerce Subscriptions does not run renewals
 on its own clock — Polako Finance decides when the next charge is due, retries a
-decline through its own dunning, and tells the store each time. The first charge
-is taken at sign-up; later ones arrive as `charge_succeeded` and become renewal
-orders.
+decline through its own dunning, and tells the store each time.
+
+**Registering the card is the payment.** The processor's hosted page has no
+zero-amount mode: the buyer passes 3-D Secure once and the first period is
+captured there and then, as an ordinary sale with a receipt and a refund path.
+So the parent order is paid by the registration, the cadence starts one interval
+later, and later charges arrive as `charge_succeeded` and become renewal orders.
+Nothing asks for a first charge — asking would take a second period.
 
 What has no faithful representation on the platform, and is therefore refused at
 checkout with a reason rather than accepted and then behaving unlike what the

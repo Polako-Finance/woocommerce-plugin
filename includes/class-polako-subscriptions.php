@@ -10,11 +10,12 @@
  *
  * Three facts about the platform shape everything here:
  *
- *   - Registering a card takes no money. The buyer passes 3DS, the card is
- *     stored, and nothing is charged at that moment. The store asks for the
- *     first charge to be taken straight away (`chargeImmediately`), so the
- *     parent order is paid about a minute after the buyer returns rather than
- *     at the end of the first period.
+ *   - Registering a card IS the payment. On the processor in use the hosted
+ *     page has no zero-amount mode: the buyer passes 3DS once and the full
+ *     amount is captured as an ordinary sale, with a receipt and a refund path.
+ *     So the parent order is paid by the registration itself, and the cadence
+ *     starts one interval later. Nothing has to ask for a first charge — asking
+ *     would take a second period.
  *   - The platform's subscription is one amount on one of five cadences. A
  *     trial, a sign-up fee, a mixed basket or an unusual interval has no
  *     faithful representation, so the method is withdrawn at checkout with a
@@ -225,15 +226,15 @@ class Polako_Subscriptions {
 			'currency'                => $currency,
 			'billingInterval'         => $interval,
 			'merchantSubscriptionRef' => (string) $subscription->get_id(),
-			'successUrl'              => Polako_Return::url(),
+			// Not the payment return: the platform fills `{session_id}` only
+			// when redirecting from a payment session, so a registration sent
+			// there would arrive with the placeholder still in the address.
+			'successUrl'              => Polako_Return::registration_url( $subscription, $order ),
 			'cancelUrl'               => $order->get_checkout_payment_url(),
 			// Not a browser address: the platform POSTs a signed notification
 			// here when the card registration fails, so it is the callback
 			// route and not a page.
 			'errorUrl'                => Polako_Callback::url(),
-			// Register the card and take the first period now, rather than
-			// leaving the buyer un-charged until the end of it.
-			'chargeImmediately'       => true,
 		);
 
 		// Stable across retries of the same order, so a buyer who reloads the
@@ -500,26 +501,22 @@ class Polako_Subscriptions {
 
 		$parent = $subscription->get_parent();
 
+		// The parent order is paid by the registration, not by a charge event:
+		// on this processor the registration IS the first period. If the parent
+		// is still unpaid when a charge arrives, the buyer never came back
+		// through the return route and nothing settled it — so settle it from
+		// the charge, rather than opening a renewal order for a period the
+		// parent order still stands for.
 		if ( $parent instanceof WC_Order && ! $parent->is_paid() ) {
-			$parent->add_order_note(
-				sprintf(
-					/* translators: 1: amount charged, 2: when. */
-					__( 'First subscription charge of %1$s taken by Polako Finance on %2$s.', 'polako-gateway-for-woocommerce' ),
-					$amount,
-					'' !== $charged_at ? $charged_at : __( 'the platform\'s clock', 'polako-gateway-for-woocommerce' )
-				)
-			);
-			$parent->payment_complete( $transaction );
-
-			if ( 'active' !== $subscription->get_status() ) {
-				self::set_status( $subscription, 'active', __( 'Card registered and the first charge taken.', 'polako-gateway-for-woocommerce' ) );
-			}
+			self::settle_registration( $subscription, $parent, $transaction );
 
 			Polako_Logger::info(
-				'subscription.first_charge',
+				'subscription.parent_settled_by_charge',
 				array(
 					'subscription' => $subscription->get_id(),
 					'order_id'     => $parent->get_id(),
+					'amount'       => $amount,
+					'charged_at'   => $charged_at,
 				)
 			);
 			return;
@@ -570,6 +567,51 @@ class Polako_Subscriptions {
 				'renewal'      => $renewal->get_id(),
 			)
 		);
+	}
+
+	/**
+	 * The registration went through: the first period is paid.
+	 *
+	 * On the processor in use the hosted page has no zero-amount mode, so the
+	 * registration captured the full amount as an ordinary sale — receipt and
+	 * refund path included. The parent order is therefore complete, and the
+	 * cadence starts one interval out on the platform's own clock.
+	 *
+	 * Safe to call twice: the buyer's return and a charge event can both reach
+	 * it, and `payment_complete` on an order already paid does nothing.
+	 *
+	 * @param WC_Order $subscription WooCommerce subscription.
+	 * @param WC_Order $parent       Its parent order.
+	 * @param string   $transaction  Platform reference to record, if known.
+	 */
+	public static function settle_registration( WC_Order $subscription, WC_Order $parent, string $transaction = '' ): void {
+		$subscription->update_meta_data( self::META_STATE, 'active' );
+		$subscription->save();
+
+		if ( ! $parent->is_paid() ) {
+			$parent->add_order_note(
+				__( 'Card registered at Polako Finance, and the first period charged with it.', 'polako-gateway-for-woocommerce' )
+			);
+			$parent->payment_complete( $transaction );
+		}
+
+		if ( 'active' !== $subscription->get_status() ) {
+			self::set_status( $subscription, 'active', __( 'Card registered and the first period paid.', 'polako-gateway-for-woocommerce' ) );
+		}
+	}
+
+	/**
+	 * The registration did not go through.
+	 *
+	 * Public because the store learns this two ways — the buyer's return and
+	 * the signed webhook to `errorUrl` — and both must leave the order in the
+	 * same state.
+	 *
+	 * @param WC_Order $subscription WooCommerce subscription.
+	 * @param string   $message      Reason given by the platform, if any.
+	 */
+	public static function fail_registration( WC_Order $subscription, string $message ): void {
+		self::record_registration_failure( $subscription, $message );
 	}
 
 	/**

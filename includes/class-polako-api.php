@@ -148,6 +148,38 @@ class Polako_API {
 	}
 
 	/**
+	 * The outcome of a subscription's card registration.
+	 *
+	 * Public and unauthenticated by design on the platform's side: whoever holds
+	 * the id — the buyer, returning from the card page — may learn whether the
+	 * registration went through, and nothing else. No key is sent.
+	 *
+	 * @param string $subscription_id Subscription UUID.
+	 * @return string 'pending_registration', 'registered', 'registration_failed', or '' if unknown.
+	 */
+	public static function registration_outcome( string $subscription_id ): string {
+		$response = self::request(
+			'GET',
+			'/v1/subscriptions/' . rawurlencode( $subscription_id ) . '/status',
+			array(),
+			self::TIMEOUT_BACKGROUND
+		);
+
+		if ( is_wp_error( $response ) ) {
+			Polako_Logger::warning(
+				'subscription.status_check_failed',
+				array(
+					'subscription' => $subscription_id,
+					'http'         => Polako_API::status_of( $response ),
+				)
+			);
+			return '';
+		}
+
+		return isset( $response['status'] ) ? (string) $response['status'] : '';
+	}
+
+	/**
 	 * Cancel a subscription from the store side.
 	 *
 	 * @param string $subscription_id Subscription UUID.
@@ -332,8 +364,12 @@ class Polako_API {
 				),
 				$headers
 			),
-			'body'    => wp_json_encode( $body ),
 		);
+
+		// A GET carries no body; some hosts and proxies refuse one that does.
+		if ( 'GET' !== $method ) {
+			$args['body'] = wp_json_encode( $body );
+		}
 
 		$started  = microtime( true );
 		$response = wp_remote_request( $url, $args );
