@@ -1,5 +1,10 @@
 *** Polako Finance Changelog ***
 
+= 1.1.0 - 2026-12-02 =
+ * A payment link for an unpaid order: a panel on the order screen, an order action that e-mails it, and the link inside WooCommerce's own customer-invoice e-mail
+ * The link does not expire — the payment page is created when the buyer opens it, not when you send it
+ * Documented that the methods on the payment page, IPS QR among them, are chosen in the dashboard
+
 = 1.0.0 - 2026-12-02 =
  * Setup is one paste: a connection key that carries the credentials, is verified against the API without creating a test order, and registers the store's own addresses
  * Subscriptions, through WooCommerce Subscriptions, charged on Polako Finance's schedule

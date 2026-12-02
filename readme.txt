@@ -4,7 +4,7 @@ Tags: credit card, polako finance, subscriptions, serbia, payment gateway
 Requires at least: 6.7
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -29,6 +29,8 @@ on.
   address, the background job — each with what to do about it.
 * **Fiscal receipts** issued by Polako Finance, with your VAT position and the
   store's tax rates carried through per line.
+* **A payment link** for an order taken by phone or e-mail, or one the buyer
+  abandoned — send it however you like; it does not expire.
 * **The acquirer's payment marks** as a shortcode, placed where you want them.
 
 = Get started =
@@ -78,6 +80,24 @@ charges at Polako Finance too. If that ever fails, the subscription gets a
 warning note and you get an admin notice, so it can be dealt with rather than
 discovered on a chargeback.
 
+= Can my buyers pay by IPS QR, not just by card? =
+
+Yes, if IPS QR is switched on for your company in the Polako Finance dashboard.
+Which methods appear on the payment page is decided there, not in this plugin:
+enable one and it shows up for your buyers on their next payment, with no plugin
+setting and no update. Card with 3-D Secure is simply what most merchants have
+switched on, which is why the plugin is often assumed to be card-only.
+
+= Can I send a customer a link to pay? =
+
+Yes. The order screen has a Polako Finance panel with a link you can send by
+e-mail, chat or SMS, and *Order actions → Send the Polako Finance payment link*
+e-mails it for you. WooCommerce's own customer-invoice e-mail carries it too.
+
+It stays valid for as long as the order is unpaid — the payment page is created
+when the buyer opens the link, not when you send it, so it cannot go stale in
+an inbox. Once the order is paid, the link simply shows the buyer their order.
+
 = Which currencies can I charge in? =
 
 RSD, EUR, USD and RUB. In any other store currency the method is hidden from
@@ -120,12 +140,20 @@ Get in touch via the [website](https://polako-finance.com).
 
 == Upgrade Notice ==
 
+= 1.1.0 =
+Adds a payment link you can send for an unpaid order. Nothing to configure.
+
 = 1.0.0 =
 A rewrite. Nothing to do on upgrade: the old test-mode setting becomes the
 environment setting and the old notification address keeps working. Four classes
 of order that used to fail at checkout now go through — see the changelog.
 
 == Changelog ==
+
+= 1.1.0 - 2026-12-02 =
+ * A payment link for an unpaid order: a panel on the order screen, an order action that e-mails it, and the link inside WooCommerce's own customer-invoice e-mail
+ * The link does not expire — the payment page is created when the buyer opens it, not when you send it
+ * Documented that the methods on the payment page, IPS QR among them, are chosen in the dashboard and need no plugin setting
 
 = 1.0.0 - 2026-12-02 =
  * Setup is one paste: a connection key that carries the credentials, is verified against the API without creating a test order, and registers the store's own addresses
