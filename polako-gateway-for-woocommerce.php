@@ -8,9 +8,8 @@
  * Version: 1.2.0
  * Requires Plugins: woocommerce
  * Requires at least: 6.7
- * Tested up to: 6.9
  * WC requires at least: 9.9
- * WC tested up to: 10.4
+ * WC tested up to: 11.3
  * Requires PHP: 7.4
  * PHP tested up to: 8.3
  * Text Domain: polako-gateway-for-woocommerce
