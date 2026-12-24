@@ -20,7 +20,7 @@ class Polako_Settings {
 	/** Environments the plugin can talk to, and where. */
 	const ENVIRONMENTS = array(
 		'production' => 'https://api.infra.polako-finance.com',
-		'staging'    => 'https://stage.infra.polako-finance.com/payment-gateway',
+		'staging'    => 'https://stg-api.infra.polako-finance.com',
 	);
 
 	/** @var array|null Memoised option row. */

@@ -505,6 +505,69 @@ check( 'the period is read case-insensitively', Polako_Subscriptions::platform_i
 
 // ---------------------------------------------------------------------------
 
+group( 'A partial refund by amount never asks a line for more than it has left' );
+
+// The basket from the staging run of 2026-12-24: 5 × 249.99 and 2 × 1 290.00.
+$basket = array(
+	array( 'id' => 'seed', 'price' => 249.99, 'quantity' => 5, 'refunded_quantity' => 0, 'refunded_amount' => 0 ),
+	array( 'id' => 'pot', 'price' => 1290.0, 'quantity' => 2, 'refunded_quantity' => 0, 'refunded_amount' => 0 ),
+);
+
+check(
+	'an amount equal to one product refunds that product',
+	Polako_Order_Mapper::refund_items_for_amount( $basket, 1290.0 ),
+	array( array( 'item_id' => 'pot', 'refund_quantity' => 1 ) )
+);
+check(
+	'two of the cheaper product are two units of it',
+	Polako_Order_Mapper::refund_items_for_amount( $basket, 499.98 ),
+	array( array( 'item_id' => 'seed', 'refund_quantity' => 2 ) )
+);
+
+$split = Polako_Order_Mapper::refund_items_for_amount( $basket, 1300.0 );
+check(
+	'a fraction left after whole units goes where there is room, not onto a used-up line',
+	$split,
+	array(
+		array( 'item_id' => 'seed', 'refund_quantity' => 5 ),
+		array( 'item_id' => 'pot', 'refund_amount' => '50.05' ),
+	)
+);
+
+$sum = 0.0;
+foreach ( (array) $split as $line ) {
+	$sum += isset( $line['refund_amount'] ) ? (float) $line['refund_amount'] : $line['refund_quantity'] * ( 'seed' === $line['item_id'] ? 249.99 : 1290.0 );
+}
+check( 'the lines add up to the amount asked', round( $sum, 2 ), 1300.0 );
+
+check(
+	'a fraction on a line with room joins its whole units as one amount',
+	Polako_Order_Mapper::refund_items_for_amount( array( $basket[0] ), 300.0 ),
+	array( array( 'item_id' => 'seed', 'refund_amount' => '300.00' ) )
+);
+check(
+	'a line already refunded by value is only ever asked an amount',
+	Polako_Order_Mapper::refund_items_for_amount(
+		array( array( 'id' => 'pot', 'price' => 1290.0, 'quantity' => 2, 'refunded_quantity' => 0, 'refunded_amount' => 100.0 ) ),
+		1290.0
+	),
+	array( array( 'item_id' => 'pot', 'refund_amount' => '1290.00' ) )
+);
+check(
+	'a fully refunded line is skipped',
+	Polako_Order_Mapper::refund_items_for_amount(
+		array(
+			array( 'id' => 'gone', 'price' => 100.0, 'quantity' => 1, 'refunded_quantity' => 1, 'refunded_amount' => 0 ),
+			array( 'id' => 'left', 'price' => 100.0, 'quantity' => 1, 'refunded_quantity' => 0, 'refunded_amount' => 0 ),
+		),
+		100.0
+	),
+	array( array( 'item_id' => 'left', 'refund_quantity' => 1 ) )
+);
+check( 'nothing to refund against is null', Polako_Order_Mapper::refund_items_for_amount( array(), 10.0 ), null );
+
+// ---------------------------------------------------------------------------
+
 group( 'The log cannot leak a buyer' );
 
 $redacted = Polako_Logger::redact(

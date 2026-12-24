@@ -639,78 +639,7 @@ class WC_Gateway_Polako extends WC_Payment_Gateway {
 	 */
 	private function refund_items_for_amount( array $status, float $amount ): ?array {
 		$items = isset( $status['items'] ) && is_array( $status['items'] ) ? $status['items'] : array();
-		if ( empty( $items ) ) {
-			return null;
-		}
-
-		$remaining = $amount;
-		$requested = array();
-
-		// Whole units first: a refund of exactly one product reads correctly on
-		// the receipt, which an amount against an arbitrary line does not.
-		foreach ( $items as $item ) {
-			if ( $remaining <= 0.005 ) {
-				break;
-			}
-
-			$unit      = isset( $item['price'] ) ? (float) $item['price'] : 0.0;
-			$available = (int) ( $item['quantity'] ?? 0 ) - (int) ( $item['refunded_quantity'] ?? 0 );
-			if ( $unit <= 0 || $available <= 0 ) {
-				continue;
-			}
-
-			$units = (int) floor( ( $remaining + 0.005 ) / $unit );
-			if ( $units <= 0 ) {
-				continue;
-			}
-			$units = min( $units, $available );
-
-			$requested[] = array(
-				'item_id'         => (string) $item['id'],
-				'refund_quantity' => $units,
-			);
-			$remaining   = round( $remaining - ( $units * $unit ), 2 );
-		}
-
-		if ( $remaining > 0.005 ) {
-			// A fraction of a line is left. Attribute it to the first line with
-			// room, as an amount.
-			foreach ( $items as $item ) {
-				$available = (int) ( $item['quantity'] ?? 0 ) - (int) ( $item['refunded_quantity'] ?? 0 );
-				if ( $available <= 0 ) {
-					continue;
-				}
-
-				$already = null;
-				foreach ( $requested as $index => $line ) {
-					if ( $line['item_id'] === (string) $item['id'] ) {
-						$already = $index;
-						break;
-					}
-				}
-
-				if ( null !== $already ) {
-					// Cannot ask for a quantity and an amount on one line, so the
-					// whole line goes as an amount instead.
-					$unit    = (float) $item['price'];
-					$total   = round( $requested[ $already ]['refund_quantity'] * $unit + $remaining, 2 );
-					$requested[ $already ] = array(
-						'item_id'       => (string) $item['id'],
-						'refund_amount' => Polako_Order_Mapper::money( $total ),
-					);
-				} else {
-					$requested[] = array(
-						'item_id'       => (string) $item['id'],
-						'refund_amount' => Polako_Order_Mapper::money( $remaining ),
-					);
-				}
-
-				$remaining = 0.0;
-				break;
-			}
-		}
-
-		return empty( $requested ) ? null : $requested;
+		return Polako_Order_Mapper::refund_items_for_amount( $items, $amount );
 	}
 
 	/**

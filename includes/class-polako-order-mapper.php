@@ -505,6 +505,115 @@ class Polako_Order_Mapper {
 		return number_format( (float) $amount, 2, '.', '' );
 	}
 
+	/**
+	 * Express a partial refund amount as items the platform recognises.
+	 *
+	 * The fallback for a refund whose lines cannot be matched — against a fee,
+	 * or a part of a line. The money is right; the attribution is a best guess.
+	 *
+	 * The platform checks every line on its own: a quantity may not exceed the
+	 * units left, an amount may not exceed what is left of that line. So a
+	 * leftover fraction goes to a line that still has room for it — and is
+	 * split across lines when no single one has — never onto a line the whole
+	 * units already used up. That is how a 1 290.00 refund against a basket of
+	 * 5 × 249.99 and 2 × 1 290.00 used to ask 1 290.00 of the 1 249.95 line.
+	 *
+	 * @param array $items  The session's items from the status response.
+	 * @param float $amount Amount being refunded.
+	 * @return array|null Refund items, or null when there is nothing to refund against.
+	 */
+	public static function refund_items_for_amount( array $items, float $amount ): ?array {
+		$lines = array();
+		foreach ( $items as $item ) {
+			if ( ! is_array( $item ) || ! isset( $item['id'] ) ) {
+				continue;
+			}
+			$unit     = isset( $item['price'] ) ? (float) $item['price'] : 0.0;
+			$units    = (int) ( $item['quantity'] ?? 0 ) - (int) ( $item['refunded_quantity'] ?? 0 );
+			$by_value = isset( $item['refunded_amount'] ) ? (float) $item['refunded_amount'] : 0.0;
+			$room     = round( $unit * $units - $by_value, 2 );
+			if ( $unit <= 0 || $units <= 0 || $room <= 0.005 ) {
+				continue;
+			}
+			$lines[] = array(
+				'id'    => (string) $item['id'],
+				'unit'  => $unit,
+				'units' => $units,
+				'room'  => $room,
+				// The platform refuses a quantity on a line already refunded by value.
+				'whole' => $by_value <= 0.005,
+				'taken' => 0,
+			);
+		}
+		if ( empty( $lines ) || $amount <= 0.005 ) {
+			return null;
+		}
+
+		// Exactly some units of one product: the receipt reads right.
+		foreach ( $lines as $line ) {
+			$count = (int) round( $amount / $line['unit'] );
+			if ( $line['whole'] && $count >= 1 && $count <= $line['units'] && abs( $count * $line['unit'] - $amount ) < 0.005 ) {
+				return array(
+					array(
+						'item_id'         => $line['id'],
+						'refund_quantity' => $count,
+					),
+				);
+			}
+		}
+
+		// Whole units next, line by line.
+		$remaining = $amount;
+		foreach ( $lines as $index => $line ) {
+			if ( $remaining <= 0.005 ) {
+				break;
+			}
+			if ( ! $line['whole'] ) {
+				continue;
+			}
+			$count = min( (int) floor( ( $remaining + 0.005 ) / $line['unit'] ), $line['units'] );
+			if ( $count <= 0 ) {
+				continue;
+			}
+			$lines[ $index ]['taken'] = $count;
+			$remaining                = round( $remaining - $count * $line['unit'], 2 );
+		}
+
+		// The fraction left goes as an amount, only where a line has room for it.
+		$amounts = array();
+		foreach ( $lines as $index => $line ) {
+			if ( $remaining <= 0.005 ) {
+				break;
+			}
+			$left = round( $line['room'] - $line['taken'] * $line['unit'], 2 );
+			if ( $left <= 0.005 ) {
+				continue;
+			}
+			$take              = min( $remaining, $left );
+			$amounts[ $index ] = $take;
+			$remaining         = round( $remaining - $take, 2 );
+		}
+
+		$requested = array();
+		foreach ( $lines as $index => $line ) {
+			if ( isset( $amounts[ $index ] ) ) {
+				// A quantity and an amount cannot share one line: the whole line goes as an amount.
+				$requested[] = array(
+					'item_id'       => $line['id'],
+					'refund_amount' => self::money( $line['taken'] * $line['unit'] + $amounts[ $index ] ),
+				);
+			} elseif ( $line['taken'] > 0 ) {
+				$requested[] = array(
+					'item_id'         => $line['id'],
+					'refund_quantity' => $line['taken'],
+				);
+			}
+		}
+
+		// More than the basket holds is left for the platform to refuse, with its own reason.
+		return empty( $requested ) ? null : $requested;
+	}
+
 	/** Keep a line name inside a sane length for a receipt. */
 	private static function clamp_name( string $name ): string {
 		$name = trim( wp_strip_all_tags( $name ) );
