@@ -4,7 +4,7 @@ Tags: credit card, polako finance, subscriptions, serbia, payment gateway
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -157,6 +157,9 @@ environment setting and the old notification address keeps working. Four classes
 of order that used to fail at checkout now go through — see the changelog.
 
 == Changelog ==
+
+= 1.2.1 - 2026-12-24 =
+ * Fixed: a staging connection key could never connect. The plugin sent staging requests to stage.infra.polako-finance.com, which no longer answers, so Connect said Polako Finance was unavailable. It now uses stg-api.infra.polako-finance.com. Production keys were not affected
 
 = 1.2.0 - 2026-12-02 =
  * The plugin speaks Serbian and Russian: every one of its 231 strings, in the settings screen, the store checks, the order screen and what the buyer reads. It follows the store's own language setting — nothing to choose

@@ -5,7 +5,7 @@
  * Author: Polako Finance
  * Author URI: https://polako-finance.com
  * License: GPL-3.0
- * Version: 1.2.0
+ * Version: 1.2.1
  * Requires Plugins: woocommerce
  * Requires at least: 6.7
  * WC requires at least: 9.9
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit();
 
-define( 'WC_GATEWAY_POLAKO_VERSION', '1.2.0' );
+define( 'WC_GATEWAY_POLAKO_VERSION', '1.2.1' );
 define( 'WC_GATEWAY_POLAKO_FILE', __FILE__ );
 define( 'WC_GATEWAY_POLAKO_URL', untrailingslashit( plugins_url( '/', __FILE__ ) ) );
 define( 'WC_GATEWAY_POLAKO_PATH', untrailingslashit( plugin_dir_path( __FILE__ ) ) );
